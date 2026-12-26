@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs hk-public-housing
 - 綠表（Green Form）一般不設入息及資產上限，本工具聚焦公屋申請及居屋白表。
 - 待「GH 發布員」單線建倉、推送 `main`、啟用 Pages 並投遞 `directory-queue`（附 `data-region="HK"` 與 `Beta` 標籤）。
 - 轉正（移除 `Beta`）前須補齊全 18 語系 UI 與通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T20:58:21.395Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/hk-public-housing（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/hk-public-housing/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs hk-public-housing --sync --queue` 投遞至 `webApps` 待合批收錄。
