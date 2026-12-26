@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="HK PRH & HOS Eligibility — offline Hong Kong Housing Authority PRH and HOS White Form income and net asset limit checker with MPF 5% deduction and elderly concessions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HK PRH & HOS Eligibility">
+  <meta property="og:description" content="Check Hong Kong PRH and HOS White Form household income and net asset limits offline, including 5% MPF deduction and elderly 2x asset rules.">
+  <title>HK PRH &amp; HOS Eligibility</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">HK PRH &amp; HOS Eligibility</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="assessed-bar">
+        <div class="assessed-main">
+          <span class="label" data-text="assessedLabel">Assessed monthly income</span>
+          <div class="assessed-values">
+            <output id="assessedIncomeValue" dir="ltr">HK$0</output>
+            <span id="mpfBadge" class="mpf-pill num"></span>
+          </div>
+        </div>
+        <span id="scheduleBadge" class="schedule-badge">HA 2025/26</span>
+      </div>
+
+      <div class="scheme-grid">
+        <article class="scheme-box" id="prhCard">
+          <div class="scheme-head">
+            <h2 class="scheme-title" data-text="prhTitle">PRH (Public Rental)</h2>
+            <span id="prhStatus" class="status-pill" data-status="eligible">Eligible</span>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span data-text="incomeRow">Monthly income</span>
+              <span id="prhIncFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="prhIncBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="prhIncDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span>
+                <span data-text="assetRow">Net assets</span>
+                <span id="prhElderlyTag" class="tiny-tag" hidden data-text="elderlyDoubleBadge">2× Elderly</span>
+              </span>
+              <span id="prhAstFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="prhAstBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="prhAstDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+        </article>
+
+        <article class="scheme-box" id="hosCard">
+          <div class="scheme-head">
+            <h2 class="scheme-title" data-text="hosTitle">HOS White Form</h2>
+            <span id="hosStatus" class="status-pill" data-status="eligible">Eligible</span>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span data-text="incomeRow">Monthly income</span>
+              <span id="hosIncFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="hosIncBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="hosIncDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span data-text="assetRow">Net assets</span>
+              <span id="hosAstFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="hosAstBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="hosAstDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="householdLabel">Household size (persons)</span>
+        <div class="size-grid" role="group">
+          <button type="button" class="seg-btn" data-size="1">1</button>
+          <button type="button" class="seg-btn" data-size="2">2</button>
+          <button type="button" class="seg-btn" data-size="3">3</button>
+          <button type="button" class="seg-btn" data-size="4">4</button>
+          <button type="button" class="seg-btn" data-size="5">5</button>
+          <button type="button" class="seg-btn" data-size="6" data-size-group="6plus" data-text="size6Plus">6+</button>
+        </div>
+        <div id="subSizeRow" class="sub-size-row" hidden>
+          <span class="muted" data-text="subSizeLabel">Exact size (6–10+)</span>
+          <div class="sub-size-pills" role="group">
+            <button type="button" class="pill-sm" data-sub-size="6">6</button>
+            <button type="button" class="pill-sm" data-sub-size="7">7</button>
+            <button type="button" class="pill-sm" data-sub-size="8">8</button>
+            <button type="button" class="pill-sm" data-sub-size="9">9</button>
+            <button type="button" class="pill-sm" data-sub-size="10" data-text="size10Plus">10+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="income" class="label" data-text="incomeLabel">Gross monthly income (HK$)</label>
+          <div class="stepper">
+            <button id="incomeDown" type="button" aria-label="-1000">−1k</button>
+            <input id="income" type="number" inputmode="numeric" min="0" max="500000" step="100" value="22000">
+            <button id="incomeUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+          <input id="incomeRange" type="range" min="0" max="90000" step="500" value="22000" aria-label="Monthly income slider">
+        </div>
+
+        <div class="field">
+          <label for="assets" class="label" data-text="assetsLabel">Total net assets (HK$)</label>
+          <div class="stepper">
+            <button id="assetsDown" type="button" aria-label="-20000">−20k</button>
+            <input id="assets" type="number" inputmode="numeric" min="0" max="10000000" step="1000" value="280000">
+            <button id="assetsUp" type="button" aria-label="+20000">+20k</button>
+          </div>
+          <input id="assetsRange" type="range" min="0" max="1600000" step="10000" value="280000" aria-label="Net assets slider">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="concessionsLabel">Deductions &amp; concessions</span>
+        <div class="toggle-grid">
+          <button id="mpfToggle" type="button" class="toggle-btn" aria-pressed="true">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-text="mpfToggle">Deduct 5% statutory MPF</span>
+          </button>
+          <button id="elderlyToggle" type="button" class="toggle-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-text="elderlyToggle">All-elderly 60+ (PRH 2× asset)</span>
+          </button>
+        </div>
+        <div id="mpfEarnersRow" class="earners-row">
+          <span class="muted">
+            <span data-text="mpfEarnersLabel">MPF earners</span>
+            <small class="hint-inline" data-text="mpfCapHint"></small>
+          </span>
+          <div class="earner-pills" role="group">
+            <button type="button" class="pill-sm" data-earners="1">1</button>
+            <button type="button" class="pill-sm" data-earners="2">2</button>
+            <button type="button" class="pill-sm" data-earners="3">3</button>
+            <button type="button" class="pill-sm" data-earners="4">4</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Limits</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-share" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="scheduleHeading">Official HA Limits Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-schedule="2025-26" data-text="scheduleBtn2025">FY2025/26 (eff. 1 Apr 2025)</button>
+        <button type="button" class="rule-btn" data-schedule="2026-27" data-text="scheduleBtn2026">FY2026/27 (eff. 1 Apr 2026)</button>
+      </div>
+      <p data-text="scheduleNote"></p>
+      <details id="limitsTableDetails">
+        <summary data-text="tableSummary">View 1–10+ person official limits table</summary>
+        <div class="table-wrap">
+          <table class="limits-table">
+            <thead>
+              <tr>
+                <th data-text="colSize">Size</th>
+                <th data-text="colPrhIncome">PRH Income</th>
+                <th data-text="colPrhAsset">PRH Asset</th>
+                <th data-text="colPrhElderly">Elderly (2×)</th>
+              </tr>
+            </thead>
+            <tbody id="limitsTableBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">MPF, Elderly &amp; HOS Rules</h3>
+      <p data-text="rulesNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="hk-public-housing.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-public-housing&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="HK PRH & HOS Eligibility — offline Hong Kong Housing Authority PRH and HOS White Form income and net asset limit checker with MPF 5% deduction and elderly concessions.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HK PRH & HOS Eligibility">
+  <meta property="og:description" content="Check Hong Kong PRH and HOS White Form household income and net asset limits offline, including 5% MPF deduction and elderly 2x asset rules.">
+  <title>HK PRH &amp; HOS Eligibility</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang HK", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.assessed-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.assessed-main {
+  display: grid;
+  gap: 2px;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.assessed-values {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#assessedIncomeValue {
+  font-size: clamp(1.55rem, 5vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.mpf-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.schedule-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scheme-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.scheme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.scheme-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.status-pill[data-status="income_over"],
+.status-pill[data-status="asset_over"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="both_over"] { background: var(--danger-soft); color: var(--danger) }
+
+.meter-block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.meter-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.meter-labels > span:first-child {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tiny-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tiny-tag[hidden] { display: none }
+
+.meter-svg {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.meter-diff {
+  font-size: 0.76rem;
+  color: var(--accent);
+}
+.meter-diff.over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.sub-size-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.sub-size-row[hidden] { display: none }
+
+.sub-size-pills,
+.earner-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.pill-sm:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: start;
+  padding: 8px 12px;
+  min-height: 46px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.toggle-btn .btn-ico {
+  opacity: 0.25;
+}
+
+.toggle-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.toggle-btn[aria-pressed="true"] .btn-ico {
+  opacity: 1;
+}
+
+.earners-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.earners-row[hidden] { display: none }
+
+.hint-inline {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .scheme-grid { grid-template-columns: 1fr }
+  .size-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .num-grid { grid-template-columns: 1fr }
+  .toggle-grid { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.btn-share {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#limitsTableDetails summary {
+  padding-block: 8px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+.limits-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.limits-table th,
+.limits-table td {
+  text-align: end;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.limits-table th:first-child,
+.limits-table td:first-child {
+  text-align: start;
+  font-weight: 600;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">HK PRH &amp; HOS Eligibility</strong>
+          <span class="region-badge" data-text="regionBadge">HK Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="assessed-bar">
+        <div class="assessed-main">
+          <span class="label" data-text="assessedLabel">Assessed monthly income</span>
+          <div class="assessed-values">
+            <output id="assessedIncomeValue" dir="ltr">HK$0</output>
+            <span id="mpfBadge" class="mpf-pill num"></span>
+          </div>
+        </div>
+        <span id="scheduleBadge" class="schedule-badge">HA 2025/26</span>
+      </div>
+
+      <div class="scheme-grid">
+        <article class="scheme-box" id="prhCard">
+          <div class="scheme-head">
+            <h2 class="scheme-title" data-text="prhTitle">PRH (Public Rental)</h2>
+            <span id="prhStatus" class="status-pill" data-status="eligible">Eligible</span>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span data-text="incomeRow">Monthly income</span>
+              <span id="prhIncFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="prhIncBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="prhIncDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span>
+                <span data-text="assetRow">Net assets</span>
+                <span id="prhElderlyTag" class="tiny-tag" hidden data-text="elderlyDoubleBadge">2× Elderly</span>
+              </span>
+              <span id="prhAstFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="prhAstBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="prhAstDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+        </article>
+
+        <article class="scheme-box" id="hosCard">
+          <div class="scheme-head">
+            <h2 class="scheme-title" data-text="hosTitle">HOS White Form</h2>
+            <span id="hosStatus" class="status-pill" data-status="eligible">Eligible</span>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span data-text="incomeRow">Monthly income</span>
+              <span id="hosIncFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="hosIncBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="hosIncDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels">
+              <span data-text="assetRow">Net assets</span>
+              <span id="hosAstFraction" class="num" dir="ltr">HK$0 / HK$0</span>
+            </div>
+            <svg id="hosAstBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <small id="hosAstDiff" class="meter-diff num" dir="ltr"></small>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="householdLabel">Household size (persons)</span>
+        <div class="size-grid" role="group">
+          <button type="button" class="seg-btn" data-size="1">1</button>
+          <button type="button" class="seg-btn" data-size="2">2</button>
+          <button type="button" class="seg-btn" data-size="3">3</button>
+          <button type="button" class="seg-btn" data-size="4">4</button>
+          <button type="button" class="seg-btn" data-size="5">5</button>
+          <button type="button" class="seg-btn" data-size="6" data-size-group="6plus" data-text="size6Plus">6+</button>
+        </div>
+        <div id="subSizeRow" class="sub-size-row" hidden>
+          <span class="muted" data-text="subSizeLabel">Exact size (6–10+)</span>
+          <div class="sub-size-pills" role="group">
+            <button type="button" class="pill-sm" data-sub-size="6">6</button>
+            <button type="button" class="pill-sm" data-sub-size="7">7</button>
+            <button type="button" class="pill-sm" data-sub-size="8">8</button>
+            <button type="button" class="pill-sm" data-sub-size="9">9</button>
+            <button type="button" class="pill-sm" data-sub-size="10" data-text="size10Plus">10+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="income" class="label" data-text="incomeLabel">Gross monthly income (HK$)</label>
+          <div class="stepper">
+            <button id="incomeDown" type="button" aria-label="-1000">−1k</button>
+            <input id="income" type="number" inputmode="numeric" min="0" max="500000" step="100" value="22000">
+            <button id="incomeUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+          <input id="incomeRange" type="range" min="0" max="90000" step="500" value="22000" aria-label="Monthly income slider">
+        </div>
+
+        <div class="field">
+          <label for="assets" class="label" data-text="assetsLabel">Total net assets (HK$)</label>
+          <div class="stepper">
+            <button id="assetsDown" type="button" aria-label="-20000">−20k</button>
+            <input id="assets" type="number" inputmode="numeric" min="0" max="10000000" step="1000" value="280000">
+            <button id="assetsUp" type="button" aria-label="+20000">+20k</button>
+          </div>
+          <input id="assetsRange" type="range" min="0" max="1600000" step="10000" value="280000" aria-label="Net assets slider">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="concessionsLabel">Deductions &amp; concessions</span>
+        <div class="toggle-grid">
+          <button id="mpfToggle" type="button" class="toggle-btn" aria-pressed="true">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-text="mpfToggle">Deduct 5% statutory MPF</span>
+          </button>
+          <button id="elderlyToggle" type="button" class="toggle-btn" aria-pressed="false">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span data-text="elderlyToggle">All-elderly 60+ (PRH 2× asset)</span>
+          </button>
+        </div>
+        <div id="mpfEarnersRow" class="earners-row">
+          <span class="muted">
+            <span data-text="mpfEarnersLabel">MPF earners</span>
+            <small class="hint-inline" data-text="mpfCapHint"></small>
+          </span>
+          <div class="earner-pills" role="group">
+            <button type="button" class="pill-sm" data-earners="1">1</button>
+            <button type="button" class="pill-sm" data-earners="2">2</button>
+            <button type="button" class="pill-sm" data-earners="3">3</button>
+            <button type="button" class="pill-sm" data-earners="4">4</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Limits</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="btn-share" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="scheduleHeading">Official HA Limits Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-schedule="2025-26" data-text="scheduleBtn2025">FY2025/26 (eff. 1 Apr 2025)</button>
+        <button type="button" class="rule-btn" data-schedule="2026-27" data-text="scheduleBtn2026">FY2026/27 (eff. 1 Apr 2026)</button>
+      </div>
+      <p data-text="scheduleNote"></p>
+      <details id="limitsTableDetails">
+        <summary data-text="tableSummary">View 1–10+ person official limits table</summary>
+        <div class="table-wrap">
+          <table class="limits-table">
+            <thead>
+              <tr>
+                <th data-text="colSize">Size</th>
+                <th data-text="colPrhIncome">PRH Income</th>
+                <th data-text="colPrhAsset">PRH Asset</th>
+                <th data-text="colPrhElderly">Elderly (2×)</th>
+              </tr>
+            </thead>
+            <tbody id="limitsTableBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">MPF, Elderly &amp; HOS Rules</h3>
+      <p data-text="rulesNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-public-housing&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Hong Kong-specific app: UI supports Traditional Chinese (zh-TW) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "HK PRH & HOS Eligibility",
+    "regionBadge": "HK Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Limits",
+    "close": "Close",
+    "assessedLabel": "Assessed monthly income",
+    "mpfSaved": "−{mpf} MPF 5%",
+    "mpfOff": "No MPF deduction",
+    "schedule2025": "HA 2025/26",
+    "schedule2026": "HA 2026/27",
+    "prhTitle": "PRH (Public Rental)",
+    "hosTitle": "HOS White Form",
+    "statusEligible": "Eligible",
+    "statusIncomeOver": "Income over",
+    "statusAssetOver": "Asset over",
+    "statusBothOver": "Over both limits",
+    "incomeRow": "Monthly income",
+    "assetRow": "Net assets",
+    "elderlyDoubleBadge": "2× Elderly",
+    "leftAmount": "+{amt} left",
+    "overAmount": "−{amt} over",
+    "householdLabel": "Household size (persons)",
+    "size6Plus": "6+",
+    "subSizeLabel": "Exact size (6–10+)",
+    "size10Plus": "10+",
+    "incomeLabel": "Gross monthly income (HK$)",
+    "assetsLabel": "Total net assets (HK$)",
+    "concessionsLabel": "Deductions & concessions",
+    "mpfToggle": "Deduct 5% statutory MPF",
+    "mpfEarnersLabel": "MPF earners",
+    "mpfCapHint": "5% capped at HK$1,500 / earner (≥HK$7,100)",
+    "elderlyToggle": "All-elderly 60+ (PRH 2× asset)",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (HKHA 2025–2026 official limits). Not official housing, legal, or financial advice.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "scheduleHeading": "Official HA Limits Schedule",
+    "scheduleBtn2025": "FY2025/26 (eff. 1 Apr 2025)",
+    "scheduleBtn2026": "FY2026/27 (eff. 1 Apr 2026)",
+    "scheduleNote": "PRH limits are reviewed annually by the Hong Kong Housing Authority (effective 1 April). HOS White Form limits are HK$30,000 / HK$615,000 (1-person) and HK$60,000 / HK$1,230,000 (2+ persons).",
+    "tableSummary": "View 1–10+ person official limits table",
+    "colSize": "Size",
+    "colPrhIncome": "PRH Income",
+    "colPrhAsset": "PRH Asset",
+    "colPrhElderly": "Elderly (2×)",
+    "rulesHeading": "MPF, Elderly & HOS Rules",
+    "rulesNote": "Statutory employee MPF (5% of relevant income ≥ HK$7,100, capped at HK$1,500/earner/month) is deductible; voluntary MPF is not. PRH households where all members are aged 60+ receive 2× the standard PRH net asset limit (HOS White Form does not double assets). HOS applicants also require 7 years HK residence and no domestic property ownership in the past 24 months.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Hong Kong Housing Authority (HK) PRH and HOS White Form eligibility self-checks. All numbers stay on your device (zero upload). For local reference only — verify final assessment with the Housing Authority.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "HK PRH & HOS Eligibility ({schedule})\nHousehold: {size}P{elderly}\nGross: {gross} · MPF: −{mpf} → Assessed: {assessed}\nNet assets: {assets}\nPRH: {prhStatus} (Income {prhInc}, Asset {prhAst})\nHOS White Form: {hosStatus} (Income {hosInc}, Asset {hosAst})"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "香港公屋與居屋入息資產自檢",
+    "regionBadge": "香港適用",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "說明與官方限額",
+    "close": "關閉",
+    "assessedLabel": "扣除強積金後月入",
+    "mpfSaved": "已扣強積金 5%（−{mpf}）",
+    "mpfOff": "未扣強積金",
+    "schedule2025": "房委會 2025/26",
+    "schedule2026": "房委會 2026/27",
+    "prhTitle": "公屋申請（PRH）",
+    "hosTitle": "居屋白表（HOS）",
+    "statusEligible": "符合限額",
+    "statusIncomeOver": "入息超額",
+    "statusAssetOver": "資產超額",
+    "statusBothOver": "入息及資產超額",
+    "incomeRow": "每月入息",
+    "assetRow": "資產淨值",
+    "elderlyDoubleBadge": "長者雙倍",
+    "leftAmount": "尚餘 {amt}",
+    "overAmount": "超出 {amt}",
+    "householdLabel": "家庭人數（人）",
+    "size6Plus": "6+",
+    "subSizeLabel": "指定人數（6–10+）",
+    "size10Plus": "10+",
+    "incomeLabel": "家庭每月總入息（HK$）",
+    "assetsLabel": "家庭總資產淨值（HK$）",
+    "concessionsLabel": "扣減與寬免條件",
+    "mpfToggle": "扣減 5% 法定強積金（MPF）",
+    "mpfEarnersLabel": "供款人數",
+    "mpfCapHint": "每人每月 5% 上限 HK$1,500（入息 ≥ $7,100）",
+    "elderlyToggle": "全長者家庭 60+（公屋雙倍資產）",
+    "copySummary": "複製試算結果",
+    "reset": "重設",
+    "copied": "已複製試算結果。",
+    "copyFallback": "複製失敗，請直接選取畫面文字複製。",
+    "resetDone": "已重設輸入數值。",
+    "undo": "復原",
+    "disclaimerShort": "僅供本機試算參考（依香港房委會 2025–2026 年度官方常數），非正式法律／稅務／財務意見。",
+    "share": "分享",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享或複製連結。",
+    "scheduleHeading": "房委會限額年度切換",
+    "scheduleBtn2025": "2025/26 年度（2025 年 4 月 1 日生效）",
+    "scheduleBtn2026": "2026/27 年度（2026 年 4 月 1 日生效）",
+    "scheduleNote": "公屋入息及資產限額每年 4 月 1 日檢討生效；居屋白表限額為 1 人 HK$30,000 / HK$615,000，2 人或以上家庭 HK$60,000 / HK$1,230,000。",
+    "tableSummary": "檢視 1 至 10+ 人公屋官方限額總表",
+    "colSize": "人數",
+    "colPrhIncome": "公屋入息",
+    "colPrhAsset": "公屋資產",
+    "colPrhElderly": "長者雙倍",
+    "rulesHeading": "強積金、長者寬免與居屋規定",
+    "rulesNote": "法定僱員強積金供款（月入 ≥ HK$7,100 之 5%，每人每月上限 HK$1,500）可從家庭總入息扣減，自願性供款不計。公屋家庭若全部成員均為 60 歲或以上長者，資產限額加倍（居屋白表不設雙倍資產）。居屋白表申請人亦須在港住滿 7 年，且截止前 24 個月內無擁有香港住宅物業。",
+    "regionHeading": "適用地區與免責聲明",
+    "regionNotice": "專為香港房委會（HK）公屋及居屋白表入息與資產自檢而設。所有數值僅存於你的裝置本機，絕不上傳。結果僅供本機試算參考，非正式法律／稅務／財務意見，最終資格以香港房屋委員會審核為準。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "feedback": "回報問題／建議／敲碗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "summaryTemplate": "香港公屋與居屋入息資產自檢（{schedule}）\n家庭人數：{size} 人{elderly}\n月入總額：{gross} · 強積金扣減：−{mpf} → 審核月入：{assessed}\n總資產淨值：{assets}\n公屋（PRH）：{prhStatus}（入息 {prhInc}｜資產 {prhAst}）\n居屋白表（HOS）：{hosStatus}（入息 {hosInc}｜資產 {hosAst}）"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const norm = String(tag).toLowerCase().replaceAll('_', '-').trim();
+  if (norm === 'en' || norm.startsWith('en-')) return 'en';
+  if (norm === 'zh-tw' || norm === 'zh-hk' || norm === 'zh-mo' || norm === 'zh-hant' || norm.startsWith('zh-hant-')) {
+    return 'zh-TW';
+  }
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Official Hong Kong Housing Authority (HKHA) limits.
+// 2025-26: Effective 1 April 2025 (Subsidised Housing Committee).
+// 2026-27: Effective 1 April 2026.
+const PRH_LIMITS = Object.freeze({
+  '2025-26': Object.freeze({
+    1: Object.freeze({ income: 13090, asset: 291000 }),
+    2: Object.freeze({ income: 20230, asset: 394000 }),
+    3: Object.freeze({ income: 25100, asset: 514000 }),
+    4: Object.freeze({ income: 31000, asset: 600000 }),
+    5: Object.freeze({ income: 38650, asset: 666000 }),
+    6: Object.freeze({ income: 45440, asset: 721000 }),
+    7: Object.freeze({ income: 49930, asset: 770000 }),
+    8: Object.freeze({ income: 55830, asset: 805000 }),
+    9: Object.freeze({ income: 61570, asset: 892000 }),
+    10: Object.freeze({ income: 67180, asset: 961000 })
+  }),
+  '2026-27': Object.freeze({
+    1: Object.freeze({ income: 13230, asset: 295000 }),
+    2: Object.freeze({ income: 20680, asset: 400000 }),
+    3: Object.freeze({ income: 25870, asset: 521000 }),
+    4: Object.freeze({ income: 32020, asset: 608000 }),
+    5: Object.freeze({ income: 40150, asset: 675000 }),
+    6: Object.freeze({ income: 46620, asset: 731000 }),
+    7: Object.freeze({ income: 51400, asset: 781000 }),
+    8: Object.freeze({ income: 57470, asset: 816000 }),
+    9: Object.freeze({ income: 63380, asset: 904000 }),
+    10: Object.freeze({ income: 69150, asset: 974000 })
+  })
+});
+
+// HOS White Form (WF) & WSM limits (unchanged across 2024/25/26 exercises).
+const HOS_LIMITS = Object.freeze({
+  1: Object.freeze({ income: 30000, asset: 615000 }),
+  2: Object.freeze({ income: 60000, asset: 1230000 })
+});
+
+const MPF_RATE = 0.05;
+const MPF_CAP_PER_EARNER = 1500;
+const MPF_MIN_RELEVANT_INCOME = 7100;
+
+function clampNumber(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeInput(raw = {}) {
+  const scheduleYear = raw.scheduleYear === '2026-27' ? '2026-27' : '2025-26';
+  const householdSize = Math.round(clampNumber(raw.householdSize, 1, 10, 2));
+  const grossIncome = Math.round(clampNumber(raw.grossIncome, 0, 500000, 22000));
+  const netAssets = Math.round(clampNumber(raw.netAssets, 0, 10000000, 280000));
+  const deductMpf = raw.deductMpf !== false;
+  const maxEarners = Math.min(4, householdSize);
+  const mpfEarners = Math.round(clampNumber(raw.mpfEarners, 1, maxEarners, 1));
+  const allElderly = Boolean(raw.allElderly);
+  return {
+    schemaVersion: 1,
+    scheduleYear,
+    householdSize,
+    grossIncome,
+    netAssets,
+    deductMpf,
+    mpfEarners,
+    allElderly
+  };
+}
+
+function computeMpfDeduction(grossIncome, deductMpf, mpfEarners) {
+  if (!deductMpf || grossIncome <= 0) return 0;
+  const earners = Math.max(1, Math.round(mpfEarners || 1));
+  const perEarnerGross = grossIncome / earners;
+  if (perEarnerGross < MPF_MIN_RELEVANT_INCOME) return 0;
+  const perEarnerMpf = Math.min(perEarnerGross * MPF_RATE, MPF_CAP_PER_EARNER);
+  return Math.round(perEarnerMpf * earners);
+}
+
+function evaluateScheme(assessedIncome, netAssets, incomeLimit, assetLimit) {
+  const incomePass = assessedIncome <= incomeLimit;
+  const assetPass = netAssets <= assetLimit;
+  const status = incomePass && assetPass
+    ? 'eligible'
+    : !incomePass && !assetPass
+      ? 'both_over'
+      : !incomePass
+        ? 'income_over'
+        : 'asset_over';
+  return {
+    incomeLimit,
+    assetLimit,
+    incomePass,
+    assetPass,
+    eligible: incomePass && assetPass,
+    status,
+    incomeHeadroom: incomeLimit - assessedIncome,
+    assetHeadroom: assetLimit - netAssets,
+    incomeRatio: incomeLimit > 0 ? assessedIncome / incomeLimit : 0,
+    assetRatio: assetLimit > 0 ? netAssets / assetLimit : 0
+  };
+}
+
+function evaluateEligibility(rawInput = {}) {
+  const config = normalizeInput(rawInput);
+  const mpfDeduction = computeMpfDeduction(config.grossIncome, config.deductMpf, config.mpfEarners);
+  const assessedIncome = Math.max(0, config.grossIncome - mpfDeduction);
+
+  const prhTable = PRH_LIMITS[config.scheduleYear];
+  const basePrh = prhTable[config.householdSize];
+  const prhAssetLimit = basePrh.asset * (config.allElderly ? 2 : 1);
+  const prh = evaluateScheme(assessedIncome, config.netAssets, basePrh.income, prhAssetLimit);
+  prh.grossEquiv1Earner = Math.round(basePrh.income / (1 - MPF_RATE));
+
+  const hosBase = config.householdSize === 1 ? HOS_LIMITS[1] : HOS_LIMITS[2];
+  const hos = evaluateScheme(assessedIncome, config.netAssets, hosBase.income, hosBase.asset);
+
+  return {
+    config,
+    mpfDeduction,
+    assessedIncome,
+    prh,
+    hos
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    PRH_LIMITS,
+    HOS_LIMITS,
+    MPF_RATE,
+    MPF_CAP_PER_EARNER,
+    MPF_MIN_RELEVANT_INCOME,
+    normalizeInput,
+    computeMpfDeduction,
+    evaluateEligibility
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'hk-public-housing.language';
+const stateKey = 'hk-public-housing.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  scheduleYear: '2025-26',
+  householdSize: 2,
+  grossIncome: 22000,
+  netAssets: 280000,
+  deductMpf: true,
+  mpfEarners: 1,
+  allElderly: false
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeInput(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeInput(DEFAULT_STATE);
+    return normalizeInput(parsed);
+  } catch {
+    return normalizeInput(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatHkd(amount) {
+  return 'HK$' + Math.round(amount).toLocaleString('en-US');
+}
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderMeter(svg, ratio, pass) {
+  if (!svg) return;
+  const W = 240;
+  const H = 10;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const fillColor = !pass ? '#a63429' : ratio >= 0.9 ? '#9a5b13' : '#2f5746';
+  const track = svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 5, fill: '#ebe8dd' });
+  const bar = svgEl('rect', {
+    x: 0, y: 0, width: (clamped * W).toFixed(1), height: H, rx: 5, fill: fillColor
+  });
+  svg.replaceChildren(track, bar);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'hk-public-housing', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function renderLimitsTable() {
+  const tbody = el('limitsTableBody');
+  if (!tbody) return;
+  const table = PRH_LIMITS[state.scheduleYear];
+  const rows = [];
+  for (let n = 1; n <= 10; n++) {
+    const row = table[n];
+    const tr = document.createElement('tr');
+    const c1 = document.createElement('td');
+    c1.textContent = n === 10 ? '10+' : String(n);
+    const c2 = document.createElement('td');
+    c2.textContent = formatHkd(row.income);
+    const c3 = document.createElement('td');
+    c3.textContent = formatHkd(row.asset);
+    const c4 = document.createElement('td');
+    c4.textContent = formatHkd(row.asset * 2);
+    tr.append(c1, c2, c3, c4);
+    rows.push(tr);
+  }
+  tbody.replaceChildren(...rows);
+}
+
+function renderScheme(prefix, res, assessedIncome, netAssets, t) {
+  const statusMap = {
+    eligible: t.statusEligible,
+    income_over: t.statusIncomeOver,
+    asset_over: t.statusAssetOver,
+    both_over: t.statusBothOver
+  };
+  const pill = el(prefix + 'Status');
+  pill.dataset.status = res.status;
+  pill.textContent = statusMap[res.status];
+
+  el(prefix + 'IncFraction').textContent = `${formatHkd(assessedIncome)} / ${formatHkd(res.incomeLimit)}`;
+  renderMeter(el(prefix + 'IncBar'), res.incomeRatio, res.incomePass);
+  const incDiffEl = el(prefix + 'IncDiff');
+  incDiffEl.classList.toggle('over', !res.incomePass);
+  incDiffEl.textContent = res.incomePass
+    ? t.leftAmount.replace('{amt}', formatHkd(res.incomeHeadroom))
+    : t.overAmount.replace('{amt}', formatHkd(Math.abs(res.incomeHeadroom)));
+
+  el(prefix + 'AstFraction').textContent = `${formatHkd(netAssets)} / ${formatHkd(res.assetLimit)}`;
+  renderMeter(el(prefix + 'AstBar'), res.assetRatio, res.assetPass);
+  const astDiffEl = el(prefix + 'AstDiff');
+  astDiffEl.classList.toggle('over', !res.assetPass);
+  astDiffEl.textContent = res.assetPass
+    ? t.leftAmount.replace('{amt}', formatHkd(res.assetHeadroom))
+    : t.overAmount.replace('{amt}', formatHkd(Math.abs(res.assetHeadroom)));
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const result = evaluateEligibility(state);
+  state = result.config;
+
+  el('assessedIncomeValue').textContent = formatHkd(result.assessedIncome);
+  el('mpfBadge').textContent = state.deductMpf
+    ? t.mpfSaved.replace('{mpf}', formatHkd(result.mpfDeduction))
+    : t.mpfOff;
+  el('scheduleBadge').textContent = state.scheduleYear === '2026-27' ? t.schedule2026 : t.schedule2025;
+  el('prhElderlyTag').hidden = !state.allElderly;
+
+  renderScheme('prh', result.prh, result.assessedIncome, state.netAssets, t);
+  renderScheme('hos', result.hos, result.assessedIncome, state.netAssets, t);
+
+  // Household size buttons
+  for (const btn of document.querySelectorAll('[data-size]')) {
+    const size = Number(btn.dataset.size);
+    const active = size === 6 ? state.householdSize >= 6 : state.householdSize === size;
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  const subRow = el('subSizeRow');
+  subRow.hidden = state.householdSize < 6;
+  for (const btn of document.querySelectorAll('[data-sub-size]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.subSize) === state.householdSize));
+  }
+
+  // Inputs sync
+  const incomeInput = el('income');
+  if (document.activeElement !== incomeInput) incomeInput.value = String(state.grossIncome);
+  el('incomeRange').value = String(Math.min(90000, state.grossIncome));
+
+  const assetsInput = el('assets');
+  if (document.activeElement !== assetsInput) assetsInput.value = String(state.netAssets);
+  el('assetsRange').value = String(Math.min(1600000, state.netAssets));
+
+  // Toggles
+  el('mpfToggle').setAttribute('aria-pressed', String(state.deductMpf));
+  el('elderlyToggle').setAttribute('aria-pressed', String(state.allElderly));
+
+  const earnersRow = el('mpfEarnersRow');
+  earnersRow.hidden = !state.deductMpf;
+  const maxEarners = Math.min(4, state.householdSize);
+  for (const btn of document.querySelectorAll('[data-earners]')) {
+    const n = Number(btn.dataset.earners);
+    btn.disabled = n > maxEarners;
+    btn.setAttribute('aria-pressed', String(n === state.mpfEarners));
+  }
+
+  // Schedule selector inside Help
+  for (const btn of document.querySelectorAll('[data-schedule]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.schedule === state.scheduleYear));
+  }
+  renderLimitsTable();
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-size]')) {
+  btn.onclick = () => {
+    const n = Number(btn.dataset.size);
+    const nextSize = n === 6 ? (state.householdSize >= 6 ? state.householdSize : 6) : n;
+    state = normalizeInput({ ...state, householdSize: nextSize });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-sub-size]')) {
+  btn.onclick = () => {
+    state = normalizeInput({ ...state, householdSize: Number(btn.dataset.subSize) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-earners]')) {
+  btn.onclick = () => {
+    state = normalizeInput({ ...state, mpfEarners: Number(btn.dataset.earners) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-schedule]')) {
+  btn.onclick = () => {
+    state = normalizeInput({ ...state, scheduleYear: btn.dataset.schedule });
+    saveState();
+    render();
+  };
+}
+
+function updateIncome(next) {
+  state = normalizeInput({ ...state, grossIncome: Math.max(0, next) });
+  saveState();
+  render();
+}
+
+el('incomeDown').onclick = () => updateIncome(state.grossIncome - 1000);
+el('incomeUp').onclick = () => updateIncome(state.grossIncome + 1000);
+el('income').oninput = () => {
+  const v = Number(el('income').value);
+  if (Number.isFinite(v) && v >= 0) updateIncome(v);
+};
+el('income').onblur = () => { el('income').value = String(state.grossIncome); };
+el('incomeRange').oninput = () => updateIncome(Number(el('incomeRange').value));
+
+function updateAssets(next) {
+  state = normalizeInput({ ...state, netAssets: Math.max(0, next) });
+  saveState();
+  render();
+}
+
+el('assetsDown').onclick = () => updateAssets(state.netAssets - 20000);
+el('assetsUp').onclick = () => updateAssets(state.netAssets + 20000);
+el('assets').oninput = () => {
+  const v = Number(el('assets').value);
+  if (Number.isFinite(v) && v >= 0) updateAssets(v);
+};
+el('assets').onblur = () => { el('assets').value = String(state.netAssets); };
+el('assetsRange').oninput = () => updateAssets(Number(el('assetsRange').value));
+
+el('mpfToggle').onclick = () => {
+  state = normalizeInput({ ...state, deductMpf: !state.deductMpf });
+  saveState();
+  render();
+};
+
+el('elderlyToggle').onclick = () => {
+  state = normalizeInput({ ...state, allElderly: !state.allElderly });
+  saveState();
+  render();
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = evaluateEligibility(state);
+  const statusMap = {
+    eligible: t.statusEligible,
+    income_over: t.statusIncomeOver,
+    asset_over: t.statusAssetOver,
+    both_over: t.statusBothOver
+  };
+  const text = t.summaryTemplate
+    .replace('{schedule}', state.scheduleYear)
+    .replace('{size}', state.householdSize === 10 ? '10+' : String(state.householdSize))
+    .replace('{elderly}', state.allElderly ? ` (${t.elderlyDoubleBadge})` : '')
+    .replace('{gross}', formatHkd(state.grossIncome))
+    .replace('{mpf}', formatHkd(res.mpfDeduction))
+    .replace('{assessed}', formatHkd(res.assessedIncome))
+    .replace('{assets}', formatHkd(state.netAssets))
+    .replace('{prhStatus}', statusMap[res.prh.status])
+    .replace('{prhInc}', `${formatHkd(res.assessedIncome)}/${formatHkd(res.prh.incomeLimit)}`)
+    .replace('{prhAst}', `${formatHkd(state.netAssets)}/${formatHkd(res.prh.assetLimit)}`)
+    .replace('{hosStatus}', statusMap[res.hos.status])
+    .replace('{hosInc}', `${formatHkd(res.assessedIncome)}/${formatHkd(res.hos.incomeLimit)}`)
+    .replace('{hosAst}', `${formatHkd(state.netAssets)}/${formatHkd(res.hos.assetLimit)}`);
+
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeInput(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeInput(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
