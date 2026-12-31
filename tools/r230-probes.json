@@ -1,0 +1,275 @@
+{
+  "amount": {
+    "digits": 0,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "20,000",
+      null
+    ],
+    "min": "0",
+    "max": "500000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "13230",
+        13230
+      ],
+      [
+        "20680",
+        20680
+      ],
+      [
+        "500000",
+        500000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "13230.5",
+        null
+      ]
+    ],
+    "basis": "HK-PRH-HKD: Strict integer HKD parser (0..500000 income, ungrouped, unsigned, 0 decimal places)"
+  },
+  "fields": {
+    "scheduleYearField": {
+      "field": "scheduleYear",
+      "outputId": "incomeLimitHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2025-26",
+        20230
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2024-25",
+          null
+        ],
+        [
+          "2027-28",
+          null
+        ]
+      ],
+      "basis": "Schedule year enum (2026-27 / 2025-26)"
+    },
+    "householdSizeField": {
+      "field": "householdSize",
+      "outputId": "incomeLimitHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "4",
+        32020
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "11",
+          null
+        ],
+        [
+          "2.5",
+          null
+        ]
+      ],
+      "basis": "Household size integer (1..10, 10=10+)"
+    },
+    "monthlyGrossIncomeField": {
+      "field": "monthlyGrossIncomeHkd",
+      "outputId": "netIncomeHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "20680",
+        20680
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "500001",
+          null
+        ],
+        [
+          "20,000",
+          null
+        ],
+        [
+          "20000.5",
+          null
+        ]
+      ],
+      "basis": "Monthly gross household income in HKD (0..500000)"
+    },
+    "monthlyMandatoryMpfField": {
+      "field": "monthlyMandatoryMpfHkd",
+      "outputId": "netIncomeHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1000",
+        19000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "50001",
+          null
+        ],
+        [
+          "1,000",
+          null
+        ],
+        [
+          "695.5",
+          null
+        ]
+      ],
+      "basis": "Monthly mandatory MPF/ORSO deduction in HKD (0..50000)"
+    },
+    "netAssetsField": {
+      "field": "netAssetsHkd",
+      "outputId": "assetHeadroomHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "300000",
+        100000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "10000001",
+          null
+        ],
+        [
+          "300,000",
+          null
+        ],
+        [
+          "300000.5",
+          null
+        ]
+      ],
+      "basis": "Household net assets in HKD (0..10000000)"
+    },
+    "allElderlyField": {
+      "field": "allElderly60Plus",
+      "outputId": "assetLimitHkd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "yes",
+        800000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "true",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "All-elderly 60+ concession enum (no / yes)"
+    }
+  },
+  "boundaries": {
+    "twoPersonIncomeCliff": {
+      "field": "monthlyGrossIncomeHkd",
+      "outputId": "eligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "20679",
+        true
+      ],
+      "at": [
+        "20680",
+        true
+      ],
+      "after": [
+        "20681",
+        false
+      ],
+      "basis": "2026/27 2-person PRH monthly income limit cliff at HK$20,680 (HKHA eff. 2026-04-01)"
+    },
+    "twoPersonAssetCliff": {
+      "field": "netAssetsHkd",
+      "outputId": "eligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "399999",
+        true
+      ],
+      "at": [
+        "400000",
+        true
+      ],
+      "after": [
+        "400001",
+        false
+      ],
+      "basis": "2026/27 2-person PRH net asset limit cliff at HK$400,000 (HKHA eff. 2026-04-01)"
+    },
+    "householdSizeStep": {
+      "field": "householdSize",
+      "outputId": "incomeLimitHkd",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1",
+        13230
+      ],
+      "at": [
+        "2",
+        20680
+      ],
+      "after": [
+        "3",
+        25870
+      ],
+      "basis": "2026/27 PRH income limits step across 1p (13,230), 2p (20,680), 3p (25,870)"
+    }
+  }
+}

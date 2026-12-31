@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "HK-PRH-HKD: Strict integer HKD parser (0..500000 income, ungrouped, unsigned, 0 decimal places)",
+      "regional": true
+    },
+    "scheduleYearField": {
+      "kind": "field",
+      "basis": "Schedule year enum (2026-27 / 2025-26)",
+      "regional": true
+    },
+    "householdSizeField": {
+      "kind": "field",
+      "basis": "Household size integer (1..10, 10=10+)",
+      "regional": true
+    },
+    "monthlyGrossIncomeField": {
+      "kind": "field",
+      "basis": "Monthly gross household income in HKD (0..500000)",
+      "regional": true
+    },
+    "monthlyMandatoryMpfField": {
+      "kind": "field",
+      "basis": "Monthly mandatory MPF/ORSO deduction in HKD (0..50000)",
+      "regional": true
+    },
+    "netAssetsField": {
+      "kind": "field",
+      "basis": "Household net assets in HKD (0..10000000)",
+      "regional": true
+    },
+    "allElderlyField": {
+      "kind": "field",
+      "basis": "All-elderly 60+ concession enum (no / yes)",
+      "regional": true
+    },
+    "twoPersonIncomeCliff": {
+      "kind": "boundary",
+      "basis": "2026/27 2-person PRH monthly income limit cliff at HK$20,680 (HKHA eff. 2026-04-01)",
+      "regional": true
+    },
+    "twoPersonAssetCliff": {
+      "kind": "boundary",
+      "basis": "2026/27 2-person PRH net asset limit cliff at HK$400,000 (HKHA eff. 2026-04-01)",
+      "regional": true
+    },
+    "householdSizeStep": {
+      "kind": "boundary",
+      "basis": "2026/27 PRH income limits step across 1p (13,230), 2p (20,680), 3p (25,870)",
+      "regional": true
+    }
+  }
+}

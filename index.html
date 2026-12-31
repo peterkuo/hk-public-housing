@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK" data-region="HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="HK PRH & HOS Eligibility — offline Hong Kong Housing Authority PRH and HOS White Form income and net asset limit checker with MPF 5% deduction and elderly concessions.">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="香港 2026/27 公屋 (PRH) 與居屋白表 (HOS) 入息及資產淨值限額自檢 — 2026年4月1日生效 1–10+ 人限額、強制性強積金扣減、全長者 60+ 雙倍資產寬免及 2025/26 年度對照，100% 離線。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="HK PRH & HOS Eligibility">
-  <meta property="og:description" content="Check Hong Kong PRH and HOS White Form household income and net asset limits offline, including 5% MPF deduction and elderly 2x asset rules.">
-  <title>HK PRH &amp; HOS Eligibility</title>
+  <meta property="og:title" content="香港公屋與居屋入息資產自檢 (2026/27)">
+  <meta property="og:description" content="免費離線核對香港房委會 2026/27 年度公屋 1–10+ 人入息及資產限額、強積金扣減、全長者雙倍資產與居屋白表參考限額。">
+  <title>香港公屋與居屋入息資產自檢 (2026/27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,249 +29,203 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">跳至試算表</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">HK PRH &amp; HOS Eligibility</strong>
-          <span class="region-badge" data-text="regionBadge">HK Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6.5 11.5L12 7l5.5 4.5V17.5h-11z"></path>
+            <path d="M10.5 17.5v-3.5h3v3.5"></path>
+          </svg>
+          <strong data-text="appName">香港公屋與居屋自檢</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">房委會 2026/27 年度 · 公屋 1–10+ 人入息資產限額與居屋白表對照</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">語言</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-HK" selected>繁體中文 (香港)</option>
+          <option value="zh-TW">繁體中文 (臺灣)</option>
+          <option value="en">English</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="hk-public-housing-offline.html" data-text="offlineSave" data-title="offlineTitle">離線保存</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">關於</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="assessed-bar">
-        <div class="assessed-main">
-          <span class="label" data-text="assessedLabel">Assessed monthly income</span>
-          <div class="assessed-values">
-            <output id="assessedIncomeValue" dir="ltr">HK$0</output>
-            <span id="mpfBadge" class="mpf-pill num"></span>
-          </div>
-        </div>
-        <span id="scheduleBadge" class="schedule-badge">HA 2025/26</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">HKHA 2026/27（2026年4月1日生效）· 1–10+ 人公屋限額 · 強積金扣減 · 全長者 60+ 雙倍資產</span>
+    </div>
 
-      <div class="scheme-grid">
-        <article class="scheme-box" id="prhCard">
-          <div class="scheme-head">
-            <h2 class="scheme-title" data-text="prhTitle">PRH (Public Rental)</h2>
-            <span id="prhStatus" class="status-pill" data-status="eligible">Eligible</span>
-          </div>
-          <div class="meter-block">
-            <div class="meter-labels">
-              <span data-text="incomeRow">Monthly income</span>
-              <span id="prhIncFraction" class="num" dir="ltr">HK$0 / HK$0</span>
-            </div>
-            <svg id="prhIncBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <small id="prhIncDiff" class="meter-diff num" dir="ltr"></small>
-          </div>
-          <div class="meter-block">
-            <div class="meter-labels">
-              <span>
-                <span data-text="assetRow">Net assets</span>
-                <span id="prhElderlyTag" class="tiny-tag" hidden data-text="elderlyDoubleBadge">2× Elderly</span>
-              </span>
-              <span id="prhAstFraction" class="num" dir="ltr">HK$0 / HK$0</span>
-            </div>
-            <svg id="prhAstBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <small id="prhAstDiff" class="meter-diff num" dir="ltr"></small>
-          </div>
-        </article>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-        <article class="scheme-box" id="hosCard">
-          <div class="scheme-head">
-            <h2 class="scheme-title" data-text="hosTitle">HOS White Form</h2>
-            <span id="hosStatus" class="status-pill" data-status="eligible">Eligible</span>
-          </div>
-          <div class="meter-block">
-            <div class="meter-labels">
-              <span data-text="incomeRow">Monthly income</span>
-              <span id="hosIncFraction" class="num" dir="ltr">HK$0 / HK$0</span>
-            </div>
-            <svg id="hosIncBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <small id="hosIncDiff" class="meter-diff num" dir="ltr"></small>
-          </div>
-          <div class="meter-block">
-            <div class="meter-labels">
-              <span data-text="assetRow">Net assets</span>
-              <span id="hosAstFraction" class="num" dir="ltr">HK$0 / HK$0</span>
-            </div>
-            <svg id="hosAstBar" class="meter-svg" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <small id="hosAstDiff" class="meter-diff num" dir="ltr"></small>
-          </div>
-        </article>
-      </div>
+    <section class="mobile-summary-strip" aria-label="PRH Eligibility Summary">
+      <div class="ms-item"><span data-text="msPrhLabel">公屋資格</span><strong id="msStatusVal">符合限額</strong></div>
+      <div class="ms-item"><span data-text="msIncomeLabel">審核月入</span><strong id="msNetIncomeVal">HK$20,000</strong></div>
+      <div class="ms-item"><span data-text="msAssetLabel">資產上限</span><strong id="msAssetLimitVal">HK$400,000</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="householdLabel">Household size (persons)</span>
-        <div class="size-grid" role="group">
-          <button type="button" class="seg-btn" data-size="1">1</button>
-          <button type="button" class="seg-btn" data-size="2">2</button>
-          <button type="button" class="seg-btn" data-size="3">3</button>
-          <button type="button" class="seg-btn" data-size="4">4</button>
-          <button type="button" class="seg-btn" data-size="5">5</button>
-          <button type="button" class="seg-btn" data-size="6" data-size-group="6plus" data-text="size6Plus">6+</button>
-        </div>
-        <div id="subSizeRow" class="sub-size-row" hidden>
-          <span class="muted" data-text="subSizeLabel">Exact size (6–10+)</span>
-          <div class="sub-size-pills" role="group">
-            <button type="button" class="pill-sm" data-sub-size="6">6</button>
-            <button type="button" class="pill-sm" data-sub-size="7">7</button>
-            <button type="button" class="pill-sm" data-sub-size="8">8</button>
-            <button type="button" class="pill-sm" data-sub-size="9">9</button>
-            <button type="button" class="pill-sm" data-sub-size="10" data-text="size10Plus">10+</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <label for="income" class="label" data-text="incomeLabel">Gross monthly income (HK$)</label>
-          <div class="stepper">
-            <button id="incomeDown" type="button" aria-label="-1000">−1k</button>
-            <input id="income" type="number" inputmode="numeric" min="0" max="500000" step="100" value="22000">
-            <button id="incomeUp" type="button" aria-label="+1000">+1k</button>
-          </div>
-          <input id="incomeRange" type="range" min="0" max="90000" step="500" value="22000" aria-label="Monthly income slider">
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">家庭入息、資產與寬免條件</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">重設</button>
         </div>
 
-        <div class="field">
-          <label for="assets" class="label" data-text="assetsLabel">Total net assets (HK$)</label>
-          <div class="stepper">
-            <button id="assetsDown" type="button" aria-label="-20000">−20k</button>
-            <input id="assets" type="number" inputmode="numeric" min="0" max="10000000" step="1000" value="280000">
-            <button id="assetsUp" type="button" aria-label="+20000">+20k</button>
-          </div>
-          <input id="assetsRange" type="range" min="0" max="1600000" step="10000" value="280000" aria-label="Net assets slider">
+        <div class="preset-row" role="group" aria-label="Quick calculation presets">
+          <button type="button" class="chip" data-preset="default2p" data-text="presetDefault2p">2人家庭 · 2萬月入</button>
+          <button type="button" class="chip" data-preset="singleMpf" data-text="presetSingleMpf">1人 · 扣強積金過關</button>
+          <button type="button" class="chip" data-preset="family4p" data-text="presetFamily4p">4人家庭 · 資產壓線</button>
+          <button type="button" class="chip" data-preset="elderly2p" data-text="presetElderly2p">2人全長者 · 雙倍資產</button>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="concessionsLabel">Deductions &amp; concessions</span>
-        <div class="toggle-grid">
-          <button id="mpfToggle" type="button" class="toggle-btn" aria-pressed="true">
-            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            <span data-text="mpfToggle">Deduct 5% statutory MPF</span>
-          </button>
-          <button id="elderlyToggle" type="button" class="toggle-btn" aria-pressed="false">
-            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-            <span data-text="elderlyToggle">All-elderly 60+ (PRH 2× asset)</span>
-          </button>
-        </div>
-        <div id="mpfEarnersRow" class="earners-row">
-          <span class="muted">
-            <span data-text="mpfEarnersLabel">MPF earners</span>
-            <small class="hint-inline" data-text="mpfCapHint"></small>
-          </span>
-          <div class="earner-pills" role="group">
-            <button type="button" class="pill-sm" data-earners="1">1</button>
-            <button type="button" class="pill-sm" data-earners="2">2</button>
-            <button type="button" class="pill-sm" data-earners="3">3</button>
-            <button type="button" class="pill-sm" data-earners="4">4</button>
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="scheduleYear" data-text="lblSchedule">房委會限額年度</label>
+            <select id="scheduleYear" name="scheduleYear">
+              <option value="2026-27" selected data-text="optSchedule2026">2026/27（2026年4月生效）</option>
+              <option value="2025-26" data-text="optSchedule2025">2025/26（歷史對照）</option>
+            </select>
+            <small class="hint" data-text="hintSchedule">預設採用 2026/27 最新生效公屋限額，亦可切換 2025/26 作比較</small>
+          </div>
+
+          <div class="field">
+            <label for="householdSize" data-text="lblSize">家庭人數 (1–10+)</label>
+            <input id="householdSize" name="householdSize" type="text" inputmode="numeric" autocomplete="off" value="2">
+            <small class="hint" data-text="hintSize">輸入 1 至 10（10 代表 10 人或以上）</small>
+          </div>
+
+          <div class="field">
+            <label for="monthlyGrossIncomeHkd" data-text="lblGrossIncome">每月家庭總入息 (HK$)</label>
+            <input id="monthlyGrossIncomeHkd" name="monthlyGrossIncomeHkd" type="text" inputmode="numeric" autocomplete="off" value="20000">
+            <small class="hint" data-text="hintGrossIncome">扣減強制性強積金前之每月總入息（整數 HK$0–500,000）</small>
+          </div>
+
+          <div class="field">
+            <label for="monthlyMandatoryMpfHkd" data-text="lblMpf">強制性強積金供款 (HK$)</label>
+            <input id="monthlyMandatoryMpfHkd" name="monthlyMandatoryMpfHkd" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintMpf">法定僱員 5% MPF/ORSO 供款（每人上限 HK$1,500，自願供款不計）</small>
+          </div>
+
+          <div class="field">
+            <label for="netAssetsHkd" data-text="lblAssets">家庭總資產淨值 (HK$)</label>
+            <input id="netAssetsHkd" name="netAssetsHkd" type="text" inputmode="numeric" autocomplete="off" value="200000">
+            <small class="hint" data-text="hintAssets">存款、投資、物業及車輛等資產淨值總額（整數 HK$0–10,000,000）</small>
+          </div>
+
+          <div class="field field-wide">
+            <label for="allElderly60Plus" data-text="lblElderly">全長者家庭（全部成員年滿 60 歲）</label>
+            <select id="allElderly60Plus" name="allElderly60Plus">
+              <option value="no" selected data-text="optElderlyNo">否（一般家庭資產限額）</option>
+              <option value="yes" data-text="optElderlyYes">是（公屋資產限額 2 倍）</option>
+            </select>
+            <small class="hint" data-text="hintElderly">全長者公屋申請家庭之資產淨值限額為一般家庭之 2 倍；居屋白表不設雙倍</small>
           </div>
         </div>
-      </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">在本機瀏覽器記住輸入數值</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">清除已存資料</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">確認清除？</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026/27 公屋及居屋白表審核結果</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">複製摘要</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">匯出 CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">分享連結</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">列印 A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiPrhStatus">公屋申請資格</span>
+            <strong id="kpiPrhStatusVal" class="kpi-value">符合限額</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetIncome">審核每月入息</span>
+            <strong id="kpiNetIncomeVal" class="kpi-value">HK$20,000</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiIncomeLimit">公屋入息限額</span>
+            <strong id="kpiIncomeLimitVal" class="kpi-value">HK$20,680</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAssetLimit">公屋資產限額</span>
+            <strong id="kpiAssetLimitVal" class="kpi-value">HK$400,000</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">入息與資產淨值核對明細（整數 HK$）</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowSchedule">套用限額年度</dt><dd id="rowScheduleVal">—</dd></div>
+            <div><dt data-text="rowHouseholdSize">家庭人數</dt><dd id="rowHouseholdSizeVal">—</dd></div>
+            <div><dt data-text="rowNetIncome">審核月入（總入息 − 強制性 MPF）</dt><dd id="rowNetIncomeVal">—</dd></div>
+            <div><dt data-text="rowIncomeLimit">公屋每月入息限額</dt><dd id="rowIncomeLimitVal">—</dd></div>
+            <div><dt data-text="rowIncomeHeadroom">公屋入息餘額／超額</dt><dd id="rowIncomeHeadroomVal">—</dd></div>
+            <div><dt data-text="rowBaseAssetLimit">一般家庭公屋資產限額</dt><dd id="rowBaseAssetLimitVal">—</dd></div>
+            <div><dt data-text="rowAssetLimit">適用公屋資產限額（含全長者寬免）</dt><dd id="rowAssetLimitVal">—</dd></div>
+            <div><dt data-text="rowAssetHeadroom">公屋資產餘額／超額</dt><dd id="rowAssetHeadroomVal">—</dd></div>
+            <div><dt data-text="rowHosStatus">居屋白表（HOS）參考資格</dt><dd id="rowHosStatusVal">—</dd></div>
+            <div><dt data-text="rowHosLimits">居屋白表入息／資產上限</dt><dd id="rowHosLimitsVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">剪貼簿無法使用 — 請手動選取複製：</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">2026/27 官方資料來源與適用範圍說明</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html" target="_blank" rel="noopener noreferrer">Hong Kong Housing Authority (HKHA) — Income and Asset Limits for Public Rental Housing (Effective 1 April 2026)</a></li>
+        <li><a href="https://www.info.gov.hk/gia/general/202603/index.htm" target="_blank" rel="noopener noreferrer">HKSAR Government Press Release (info.gov.hk) — Housing Authority Approves 2026/27 PRH Income and Asset Limits</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Limits</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" class="btn-share" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="scheduleHeading">Official HA Limits Schedule</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-schedule="2025-26" data-text="scheduleBtn2025">FY2025/26 (eff. 1 Apr 2025)</button>
-        <button type="button" class="rule-btn" data-schedule="2026-27" data-text="scheduleBtn2026">FY2026/27 (eff. 1 Apr 2026)</button>
-      </div>
-      <p data-text="scheduleNote"></p>
-      <details id="limitsTableDetails">
-        <summary data-text="tableSummary">View 1–10+ person official limits table</summary>
-        <div class="table-wrap">
-          <table class="limits-table">
-            <thead>
-              <tr>
-                <th data-text="colSize">Size</th>
-                <th data-text="colPrhIncome">PRH Income</th>
-                <th data-text="colPrhAsset">PRH Asset</th>
-                <th data-text="colPrhElderly">Elderly (2×)</th>
-              </tr>
-            </thead>
-            <tbody id="limitsTableBody"></tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">MPF, Elderly &amp; HOS Rules</h3>
-      <p data-text="rulesNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">關於</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">關閉</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>hk-ha-prh-2026-27</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="hk-public-housing.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">連網開啟本頁時會自動檢查更新。</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">檢查更新</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=hk-public-housing&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

@@ -1,0 +1,1264 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "hk-public-housing",
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "20,000",
+        null
+      ],
+      "min": "0",
+      "max": "500000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "13230",
+          13230
+        ],
+        [
+          "20680",
+          20680
+        ],
+        [
+          "500000",
+          500000
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "13230.5",
+          null
+        ]
+      ],
+      "basis": "HK-PRH-HKD: Strict integer HKD parser (0..500000 income, ungrouped, unsigned, 0 decimal places)"
+    },
+    "fields": {
+      "scheduleYearField": {
+        "field": "scheduleYear",
+        "outputId": "incomeLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2025-26",
+          20230
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "2024-25",
+            null
+          ],
+          [
+            "2027-28",
+            null
+          ]
+        ],
+        "basis": "Schedule year enum (2026-27 / 2025-26)"
+      },
+      "householdSizeField": {
+        "field": "householdSize",
+        "outputId": "incomeLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4",
+          32020
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "11",
+            null
+          ],
+          [
+            "2.5",
+            null
+          ]
+        ],
+        "basis": "Household size integer (1..10, 10=10+)"
+      },
+      "monthlyGrossIncomeField": {
+        "field": "monthlyGrossIncomeHkd",
+        "outputId": "netIncomeHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "20680",
+          20680
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "500001",
+            null
+          ],
+          [
+            "20,000",
+            null
+          ],
+          [
+            "20000.5",
+            null
+          ]
+        ],
+        "basis": "Monthly gross household income in HKD (0..500000)"
+      },
+      "monthlyMandatoryMpfField": {
+        "field": "monthlyMandatoryMpfHkd",
+        "outputId": "netIncomeHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1000",
+          19000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "50001",
+            null
+          ],
+          [
+            "1,000",
+            null
+          ],
+          [
+            "695.5",
+            null
+          ]
+        ],
+        "basis": "Monthly mandatory MPF/ORSO deduction in HKD (0..50000)"
+      },
+      "netAssetsField": {
+        "field": "netAssetsHkd",
+        "outputId": "assetHeadroomHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "300000",
+          100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "10000001",
+            null
+          ],
+          [
+            "300,000",
+            null
+          ],
+          [
+            "300000.5",
+            null
+          ]
+        ],
+        "basis": "Household net assets in HKD (0..10000000)"
+      },
+      "allElderlyField": {
+        "field": "allElderly60Plus",
+        "outputId": "assetLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "yes",
+          800000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "true",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "All-elderly 60+ concession enum (no / yes)"
+      }
+    },
+    "boundaries": {
+      "twoPersonIncomeCliff": {
+        "field": "monthlyGrossIncomeHkd",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "20679",
+          true
+        ],
+        "at": [
+          "20680",
+          true
+        ],
+        "after": [
+          "20681",
+          false
+        ],
+        "basis": "2026/27 2-person PRH monthly income limit cliff at HK$20,680 (HKHA eff. 2026-04-01)"
+      },
+      "twoPersonAssetCliff": {
+        "field": "netAssetsHkd",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "399999",
+          true
+        ],
+        "at": [
+          "400000",
+          true
+        ],
+        "after": [
+          "400001",
+          false
+        ],
+        "basis": "2026/27 2-person PRH net asset limit cliff at HK$400,000 (HKHA eff. 2026-04-01)"
+      },
+      "householdSizeStep": {
+        "field": "householdSize",
+        "outputId": "incomeLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1",
+          13230
+        ],
+        "at": [
+          "2",
+          20680
+        ],
+        "after": [
+          "3",
+          25870
+        ],
+        "basis": "2026/27 PRH income limits step across 1p (13,230), 2p (20,680), 3p (25,870)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "13230",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "295000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 13230,
+        "baseAssetLimitHkd": 295000,
+        "assetLimitHkd": 295000,
+        "netIncomeHkd": 13230,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "incomePass": true,
+        "assetPass": true,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosIncomeLimitHkd": 30000,
+        "hosAssetLimitHkd": 615000,
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: 1p exact 2026/27 limits — 1p exact 13230 / 295000 -> eligible"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "13900",
+        "monthlyMandatoryMpfHkd": "695",
+        "netAssetsHkd": "100000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 13230,
+        "assetLimitHkd": 295000,
+        "netIncomeHkd": 13205,
+        "incomeHeadroomHkd": 25,
+        "assetHeadroomHkd": 195000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: 1p gross 13900 minus 695 MPF = 13205 — 13900 - 695 = 13205 <= 13230 -> eligible"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "20681",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "200000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 20680,
+        "assetLimitHkd": 400000,
+        "netIncomeHkd": 20681,
+        "incomeHeadroomHkd": -1,
+        "incomePass": false,
+        "assetPass": true,
+        "eligible": false,
+        "prhStatus": "INCOME_OVER",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: 2p income 20681 (+$1 over) — 20681 > 20680 -> INCOME_OVER"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "4",
+        "monthlyGrossIncomeHkd": "32000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "608000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 32020,
+        "assetLimitHkd": 608000,
+        "netIncomeHkd": 32000,
+        "incomeHeadroomHkd": 20,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: 4p 32000 / 608000 exact asset — 4p 32000<=32020 & 608000<=608000 -> eligible"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "15000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "750000",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "incomeLimitHkd": 20680,
+        "baseAssetLimitHkd": 400000,
+        "assetLimitHkd": 800000,
+        "netIncomeHkd": 15000,
+        "assetHeadroomHkd": 50000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosAssetLimitHkd": 1230000,
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: 2p all-elderly 60+ 750k <= 800k — 2p all-elderly 2x400k=800k >= 750k -> eligible"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "20000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "200000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 20680,
+        "assetLimitHkd": 400000,
+        "netIncomeHkd": 20000,
+        "incomeHeadroomHkd": 680,
+        "assetHeadroomHkd": 200000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "Default 2p 20000 / 200000 — Default 2p 2026/27 eligible"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "3",
+        "monthlyGrossIncomeHkd": "25870",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "521000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 25870,
+        "assetLimitHkd": 521000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "3p 2026/27 exact limits 25870 / 521000 — 3p exact 25870 / 521000"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "5",
+        "monthlyGrossIncomeHkd": "40150",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "675000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 40150,
+        "assetLimitHkd": 675000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "5p 2026/27 exact limits 40150 / 675000 — 5p exact 40150 / 675000"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "6",
+        "monthlyGrossIncomeHkd": "46620",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "731000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 46620,
+        "assetLimitHkd": 731000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "6p 2026/27 exact limits 46620 / 731000 — 6p exact 46620 / 731000"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "7",
+        "monthlyGrossIncomeHkd": "51400",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "781000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 51400,
+        "assetLimitHkd": 781000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "7p 2026/27 exact limits 51400 / 781000 — 7p exact 51400 / 781000"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "8",
+        "monthlyGrossIncomeHkd": "57470",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "816000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 57470,
+        "assetLimitHkd": 816000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "8p 2026/27 exact limits 57470 / 816000 — 8p exact 57470 / 816000"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "9",
+        "monthlyGrossIncomeHkd": "63380",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "904000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 63380,
+        "assetLimitHkd": 904000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": false
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "9p 2026/27 exact limits 63380 / 904000 — 9p exact 63380 / 904000 (PRH ok, HOS income>60k)"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "10",
+        "monthlyGrossIncomeHkd": "69150",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "974000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 69150,
+        "assetLimitHkd": 974000,
+        "incomeHeadroomHkd": 0,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": false
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "10p+ 2026/27 exact limits 69150 / 974000 — 10p+ exact 69150 / 974000"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "10000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "295001",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 13230,
+        "assetLimitHkd": 295000,
+        "assetHeadroomHkd": -1,
+        "incomePass": true,
+        "assetPass": false,
+        "eligible": false,
+        "prhStatus": "ASSET_OVER",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "1p asset over by $1 (295001) — 1p asset 295001 > 295000 -> ASSET_OVER"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "15000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "350000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomePass": false,
+        "assetPass": false,
+        "eligible": false,
+        "prhStatus": "BOTH_OVER",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "1p both over (15000 / 350000) — 1p 15000>13230 & 350000>295000 -> BOTH_OVER, HOS ok"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "13230",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "590000",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "baseAssetLimitHkd": 295000,
+        "assetLimitHkd": 590000,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "1p all-elderly 60+ exact 2x asset 590000 — 1p all-elderly 2x295000 = 590000 exact"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "13230",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "590001",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "assetLimitHkd": 590000,
+        "assetHeadroomHkd": -1,
+        "eligible": false,
+        "prhStatus": "ASSET_OVER",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "1p all-elderly 60+ asset 590001 over by $1 — 1p all-elderly 590001 > 590000 -> ASSET_OVER"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "3",
+        "monthlyGrossIncomeHkd": "20000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "1042000",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "baseAssetLimitHkd": 521000,
+        "assetLimitHkd": 1042000,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "3p all-elderly 60+ 2x asset 1042000 — 3p all-elderly 2x521000 = 1042000"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "4",
+        "monthlyGrossIncomeHkd": "30000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "1216000",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "baseAssetLimitHkd": 608000,
+        "assetLimitHkd": 1216000,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "4p all-elderly 60+ 2x asset 1216000 — 4p all-elderly 2x608000 = 1216000"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "10",
+        "monthlyGrossIncomeHkd": "50000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "1948000",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "baseAssetLimitHkd": 974000,
+        "assetLimitHkd": 1948000,
+        "assetHeadroomHkd": 0,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": false
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "10p+ all-elderly 60+ 2x asset 1948000 — 10p+ all-elderly 2x974000 = 1948000 (HOS asset 1.23M fails)"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "21700",
+        "monthlyMandatoryMpfHkd": "1085",
+        "netAssetsHkd": "300000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "netIncomeHkd": 20615,
+        "incomeLimitHkd": 20680,
+        "incomeHeadroomHkd": 65,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2p gross 21700 minus 1085 MPF = 20615 -> eligible — 21700 - 1085 = 20615 <= 20680"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "4",
+        "monthlyGrossIncomeHkd": "35000",
+        "monthlyMandatoryMpfHkd": "3000",
+        "netAssetsHkd": "500000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "netIncomeHkd": 32000,
+        "incomeLimitHkd": 32020,
+        "incomeHeadroomHkd": 20,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "4p 2 earners max MPF 3000 (35000 - 3000 = 32000) — 35000 - 3000 = 32000 <= 32020"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "500",
+        "monthlyMandatoryMpfHkd": "1500",
+        "netAssetsHkd": "0",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "netIncomeHkd": 0,
+        "incomeHeadroomHkd": 13230,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "MPF exceeds gross floors netIncome at 0 — max(0, 500 - 1500) = 0"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "0",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "0",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "netIncomeHkd": 0,
+        "incomeHeadroomHkd": 13230,
+        "assetHeadroomHkd": 295000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "Zero income and zero assets 1p — Zero income/assets eligible"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2025-26",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "13090",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "291000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 13090,
+        "assetLimitHkd": 291000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2025/26 comparison 1p 13090 / 291000 — 2025/26 1p exact 13090 / 291000"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2025-26",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "13230",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "291000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 13090,
+        "incomeHeadroomHkd": -140,
+        "eligible": false,
+        "prhStatus": "INCOME_OVER"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2025/26 comparison 1p 13230 fails 2025/26 but passes 2026/27 — 13230 > 13090 in 2025/26 -> INCOME_OVER"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2025-26",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "20230",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "394000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 20230,
+        "assetLimitHkd": 394000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2025/26 comparison 2p 20230 / 394000 — 2025/26 2p exact 20230 / 394000"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2025-26",
+        "householdSize": "4",
+        "monthlyGrossIncomeHkd": "31000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "600000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 31000,
+        "assetLimitHkd": 600000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2025/26 comparison 4p 31000 / 600000 — 2025/26 4p exact 31000 / 600000"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2025-26",
+        "householdSize": "10",
+        "monthlyGrossIncomeHkd": "67180",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "961000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 67180,
+        "assetLimitHkd": 961000,
+        "eligible": true,
+        "prhStatus": "ELIGIBLE"
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2025/26 comparison 10p+ 67180 / 961000 — 2025/26 10p+ exact 67180 / 961000"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "30000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "615000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "eligible": false,
+        "prhStatus": "BOTH_OVER",
+        "hosIncomeLimitHkd": 30000,
+        "hosAssetLimitHkd": 615000,
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "HOS White Form 1p exact 30000 / 615000 — 1p HOS exact 30000 / 615000 -> hosEligible=true"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "1",
+        "monthlyGrossIncomeHkd": "30001",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "615000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "eligible": false,
+        "hosEligible": false
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "HOS White Form 1p over income 30001 — 1p HOS 30001 > 30000 -> hosEligible=false"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "60000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "1230000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "eligible": false,
+        "prhStatus": "BOTH_OVER",
+        "hosIncomeLimitHkd": 60000,
+        "hosAssetLimitHkd": 1230000,
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "HOS White Form 2p+ exact 60000 / 1230000 — 2p HOS exact 60000 / 1230000 -> hosEligible=true"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "2",
+        "monthlyGrossIncomeHkd": "20000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "1230001",
+        "allElderly60Plus": "yes"
+      },
+      "expected": {
+        "assetLimitHkd": 800000,
+        "eligible": false,
+        "hosAssetLimitHkd": 1230000,
+        "hosEligible": false
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "HOS White Form 2p+ elderly does NOT double HOS asset (1230001 fails HOS) — HOS asset 1230001 > 1230000 even when elderly"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "hk-ha-prh-2026-27",
+      "input": {
+        "scheduleYear": "2026-27",
+        "householdSize": "6",
+        "monthlyGrossIncomeHkd": "50000",
+        "monthlyMandatoryMpfHkd": "0",
+        "netAssetsHkd": "800000",
+        "allElderly60Plus": "no"
+      },
+      "expected": {
+        "incomeLimitHkd": 46620,
+        "assetLimitHkd": 731000,
+        "incomeHeadroomHkd": -3380,
+        "assetHeadroomHkd": -69000,
+        "eligible": false,
+        "prhStatus": "BOTH_OVER",
+        "hosEligible": true
+      },
+      "sourceRefs": [
+        "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html"
+      ],
+      "derivation": [
+        "2026/27 6p over both limits 50000 / 800000 — 6p 50k>46620 & 800k>731k -> BOTH_OVER, HOS ok"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "hk-public-housing",
+  "defaultLang": "zh-HK",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "db48cf3b90123d4dd96481bd17bd9476ac0ba70c009c3c57716ae721b29e3f00",
+    "site.js": "7e2c22f5eca3aa3786b19e3fbc79e0ff88d617d43779faa6fe5dbd4a133dfe87",
+    "download.js": "40723bed4bb1df305f0b7052b3f07d9f6aa296c636ee9615beb5b1ec95731748",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

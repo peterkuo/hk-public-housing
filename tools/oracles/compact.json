@@ -1,0 +1,151 @@
+{
+  "appId": "hk-public-housing",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "scheduleYear": "2026-27",
+    "householdSize": "2",
+    "monthlyGrossIncomeHkd": "20000",
+    "monthlyMandatoryMpfHkd": "0",
+    "netAssetsHkd": "200000",
+    "allElderly60Plus": "no"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": ["20,000", null],
+      "min": "0",
+      "max": "500000",
+      "extra": [
+        ["0", 0],
+        ["13230", 13230],
+        ["20680", 20680],
+        ["500000", 500000],
+        ["-1", null],
+        ["13230.5", null]
+      ],
+      "basis": "HK-PRH-HKD: Strict integer HKD parser (0..500000 income, ungrouped, unsigned, 0 decimal places)"
+    },
+    "fields": {
+      "scheduleYearField": {
+        "field": "scheduleYear",
+        "outputId": "incomeLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2025-26", 20230],
+        "cases": [["", null], ["2024-25", null], ["2027-28", null]],
+        "basis": "Schedule year enum (2026-27 / 2025-26)"
+      },
+      "householdSizeField": {
+        "field": "householdSize",
+        "outputId": "incomeLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["4", 32020],
+        "cases": [["", null], ["0", null], ["11", null], ["2.5", null]],
+        "basis": "Household size integer (1..10, 10=10+)"
+      },
+      "monthlyGrossIncomeField": {
+        "field": "monthlyGrossIncomeHkd",
+        "outputId": "netIncomeHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["20680", 20680],
+        "cases": [["", null], ["-1", null], ["500001", null], ["20,000", null], ["20000.5", null]],
+        "basis": "Monthly gross household income in HKD (0..500000)"
+      },
+      "monthlyMandatoryMpfField": {
+        "field": "monthlyMandatoryMpfHkd",
+        "outputId": "netIncomeHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1000", 19000],
+        "cases": [["", null], ["-1", null], ["50001", null], ["1,000", null], ["695.5", null]],
+        "basis": "Monthly mandatory MPF/ORSO deduction in HKD (0..50000)"
+      },
+      "netAssetsField": {
+        "field": "netAssetsHkd",
+        "outputId": "assetHeadroomHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["300000", 100000],
+        "cases": [["", null], ["-1", null], ["10000001", null], ["300,000", null], ["300000.5", null]],
+        "basis": "Household net assets in HKD (0..10000000)"
+      },
+      "allElderlyField": {
+        "field": "allElderly60Plus",
+        "outputId": "assetLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["yes", 800000],
+        "cases": [["", null], ["true", null], ["1", null]],
+        "basis": "All-elderly 60+ concession enum (no / yes)"
+      }
+    },
+    "boundaries": {
+      "twoPersonIncomeCliff": {
+        "field": "monthlyGrossIncomeHkd",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["20679", true],
+        "at": ["20680", true],
+        "after": ["20681", false],
+        "basis": "2026/27 2-person PRH monthly income limit cliff at HK$20,680 (HKHA eff. 2026-04-01)"
+      },
+      "twoPersonAssetCliff": {
+        "field": "netAssetsHkd",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["399999", true],
+        "at": ["400000", true],
+        "after": ["400001", false],
+        "basis": "2026/27 2-person PRH net asset limit cliff at HK$400,000 (HKHA eff. 2026-04-01)"
+      },
+      "householdSizeStep": {
+        "field": "householdSize",
+        "outputId": "incomeLimitHkd",
+        "evaluationDate": "2026-06-01",
+        "before": ["1", 13230],
+        "at": ["2", 20680],
+        "after": ["3", 25870],
+        "basis": "2026/27 PRH income limits step across 1p (13,230), 2p (20,680), 3p (25,870)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: 1p exact 2026/27 limits", { "householdSize": "1", "monthlyGrossIncomeHkd": "13230", "monthlyMandatoryMpfHkd": "0", "netAssetsHkd": "295000", "allElderly60Plus": "no" }, { "incomeLimitHkd": 13230, "baseAssetLimitHkd": 295000, "assetLimitHkd": 295000, "netIncomeHkd": 13230, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "incomePass": true, "assetPass": true, "eligible": true, "prhStatus": "ELIGIBLE", "hosIncomeLimitHkd": 30000, "hosAssetLimitHkd": 615000, "hosEligible": true }, "1p exact 13230 / 295000 -> eligible"],
+    ["O02", "LAW-SPEC Case 2: 1p gross 13900 minus 695 MPF = 13205", { "householdSize": "1", "monthlyGrossIncomeHkd": "13900", "monthlyMandatoryMpfHkd": "695", "netAssetsHkd": "100000", "allElderly60Plus": "no" }, { "incomeLimitHkd": 13230, "assetLimitHkd": 295000, "netIncomeHkd": 13205, "incomeHeadroomHkd": 25, "assetHeadroomHkd": 195000, "eligible": true, "prhStatus": "ELIGIBLE" }, "13900 - 695 = 13205 <= 13230 -> eligible"],
+    ["O03", "LAW-SPEC Case 3: 2p income 20681 (+$1 over)", { "householdSize": "2", "monthlyGrossIncomeHkd": "20681", "monthlyMandatoryMpfHkd": "0", "netAssetsHkd": "200000", "allElderly60Plus": "no" }, { "incomeLimitHkd": 20680, "assetLimitHkd": 400000, "netIncomeHkd": 20681, "incomeHeadroomHkd": -1, "incomePass": false, "assetPass": true, "eligible": false, "prhStatus": "INCOME_OVER", "hosEligible": true }, "20681 > 20680 -> INCOME_OVER"],
+    ["O04", "LAW-SPEC Case 4: 4p 32000 / 608000 exact asset", { "householdSize": "4", "monthlyGrossIncomeHkd": "32000", "monthlyMandatoryMpfHkd": "0", "netAssetsHkd": "608000", "allElderly60Plus": "no" }, { "incomeLimitHkd": 32020, "assetLimitHkd": 608000, "netIncomeHkd": 32000, "incomeHeadroomHkd": 20, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE" }, "4p 32000<=32020 & 608000<=608000 -> eligible"],
+    ["O05", "LAW-SPEC Case 5: 2p all-elderly 60+ 750k <= 800k", { "householdSize": "2", "monthlyGrossIncomeHkd": "15000", "monthlyMandatoryMpfHkd": "0", "netAssetsHkd": "750000", "allElderly60Plus": "yes" }, { "incomeLimitHkd": 20680, "baseAssetLimitHkd": 400000, "assetLimitHkd": 800000, "netIncomeHkd": 15000, "assetHeadroomHkd": 50000, "eligible": true, "prhStatus": "ELIGIBLE", "hosAssetLimitHkd": 1230000, "hosEligible": true }, "2p all-elderly 2x400k=800k >= 750k -> eligible"],
+    ["O06", "Default 2p 20000 / 200000", {}, { "incomeLimitHkd": 20680, "assetLimitHkd": 400000, "netIncomeHkd": 20000, "incomeHeadroomHkd": 680, "assetHeadroomHkd": 200000, "eligible": true, "prhStatus": "ELIGIBLE" }, "Default 2p 2026/27 eligible"],
+    ["O07", "3p 2026/27 exact limits 25870 / 521000", { "householdSize": "3", "monthlyGrossIncomeHkd": "25870", "netAssetsHkd": "521000" }, { "incomeLimitHkd": 25870, "assetLimitHkd": 521000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE" }, "3p exact 25870 / 521000"],
+    ["O08", "5p 2026/27 exact limits 40150 / 675000", { "householdSize": "5", "monthlyGrossIncomeHkd": "40150", "netAssetsHkd": "675000" }, { "incomeLimitHkd": 40150, "assetLimitHkd": 675000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE" }, "5p exact 40150 / 675000"],
+    ["O09", "6p 2026/27 exact limits 46620 / 731000", { "householdSize": "6", "monthlyGrossIncomeHkd": "46620", "netAssetsHkd": "731000" }, { "incomeLimitHkd": 46620, "assetLimitHkd": 731000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE" }, "6p exact 46620 / 731000"],
+    ["O10", "7p 2026/27 exact limits 51400 / 781000", { "householdSize": "7", "monthlyGrossIncomeHkd": "51400", "netAssetsHkd": "781000" }, { "incomeLimitHkd": 51400, "assetLimitHkd": 781000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE" }, "7p exact 51400 / 781000"],
+    ["O11", "8p 2026/27 exact limits 57470 / 816000", { "householdSize": "8", "monthlyGrossIncomeHkd": "57470", "netAssetsHkd": "816000" }, { "incomeLimitHkd": 57470, "assetLimitHkd": 816000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE" }, "8p exact 57470 / 816000"],
+    ["O12", "9p 2026/27 exact limits 63380 / 904000", { "householdSize": "9", "monthlyGrossIncomeHkd": "63380", "netAssetsHkd": "904000" }, { "incomeLimitHkd": 63380, "assetLimitHkd": 904000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": false }, "9p exact 63380 / 904000 (PRH ok, HOS income>60k)"],
+    ["O13", "10p+ 2026/27 exact limits 69150 / 974000", { "householdSize": "10", "monthlyGrossIncomeHkd": "69150", "netAssetsHkd": "974000" }, { "incomeLimitHkd": 69150, "assetLimitHkd": 974000, "incomeHeadroomHkd": 0, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": false }, "10p+ exact 69150 / 974000"],
+    ["O14", "1p asset over by $1 (295001)", { "householdSize": "1", "monthlyGrossIncomeHkd": "10000", "netAssetsHkd": "295001" }, { "incomeLimitHkd": 13230, "assetLimitHkd": 295000, "assetHeadroomHkd": -1, "incomePass": true, "assetPass": false, "eligible": false, "prhStatus": "ASSET_OVER", "hosEligible": true }, "1p asset 295001 > 295000 -> ASSET_OVER"],
+    ["O15", "1p both over (15000 / 350000)", { "householdSize": "1", "monthlyGrossIncomeHkd": "15000", "netAssetsHkd": "350000" }, { "incomePass": false, "assetPass": false, "eligible": false, "prhStatus": "BOTH_OVER", "hosEligible": true }, "1p 15000>13230 & 350000>295000 -> BOTH_OVER, HOS ok"],
+    ["O16", "1p all-elderly 60+ exact 2x asset 590000", { "householdSize": "1", "monthlyGrossIncomeHkd": "13230", "netAssetsHkd": "590000", "allElderly60Plus": "yes" }, { "baseAssetLimitHkd": 295000, "assetLimitHkd": 590000, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": true }, "1p all-elderly 2x295000 = 590000 exact"],
+    ["O17", "1p all-elderly 60+ asset 590001 over by $1", { "householdSize": "1", "monthlyGrossIncomeHkd": "13230", "netAssetsHkd": "590001", "allElderly60Plus": "yes" }, { "assetLimitHkd": 590000, "assetHeadroomHkd": -1, "eligible": false, "prhStatus": "ASSET_OVER", "hosEligible": true }, "1p all-elderly 590001 > 590000 -> ASSET_OVER"],
+    ["O18", "3p all-elderly 60+ 2x asset 1042000", { "householdSize": "3", "monthlyGrossIncomeHkd": "20000", "netAssetsHkd": "1042000", "allElderly60Plus": "yes" }, { "baseAssetLimitHkd": 521000, "assetLimitHkd": 1042000, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": true }, "3p all-elderly 2x521000 = 1042000"],
+    ["O19", "4p all-elderly 60+ 2x asset 1216000", { "householdSize": "4", "monthlyGrossIncomeHkd": "30000", "netAssetsHkd": "1216000", "allElderly60Plus": "yes" }, { "baseAssetLimitHkd": 608000, "assetLimitHkd": 1216000, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": true }, "4p all-elderly 2x608000 = 1216000"],
+    ["O20", "10p+ all-elderly 60+ 2x asset 1948000", { "householdSize": "10", "monthlyGrossIncomeHkd": "50000", "netAssetsHkd": "1948000", "allElderly60Plus": "yes" }, { "baseAssetLimitHkd": 974000, "assetLimitHkd": 1948000, "assetHeadroomHkd": 0, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": false }, "10p+ all-elderly 2x974000 = 1948000 (HOS asset 1.23M fails)"],
+    ["O21", "2p gross 21700 minus 1085 MPF = 20615 -> eligible", { "householdSize": "2", "monthlyGrossIncomeHkd": "21700", "monthlyMandatoryMpfHkd": "1085", "netAssetsHkd": "300000" }, { "netIncomeHkd": 20615, "incomeLimitHkd": 20680, "incomeHeadroomHkd": 65, "eligible": true, "prhStatus": "ELIGIBLE" }, "21700 - 1085 = 20615 <= 20680"],
+    ["O22", "4p 2 earners max MPF 3000 (35000 - 3000 = 32000)", { "householdSize": "4", "monthlyGrossIncomeHkd": "35000", "monthlyMandatoryMpfHkd": "3000", "netAssetsHkd": "500000" }, { "netIncomeHkd": 32000, "incomeLimitHkd": 32020, "incomeHeadroomHkd": 20, "eligible": true, "prhStatus": "ELIGIBLE" }, "35000 - 3000 = 32000 <= 32020"],
+    ["O23", "MPF exceeds gross floors netIncome at 0", { "householdSize": "1", "monthlyGrossIncomeHkd": "500", "monthlyMandatoryMpfHkd": "1500", "netAssetsHkd": "0" }, { "netIncomeHkd": 0, "incomeHeadroomHkd": 13230, "eligible": true, "prhStatus": "ELIGIBLE" }, "max(0, 500 - 1500) = 0"],
+    ["O24", "Zero income and zero assets 1p", { "householdSize": "1", "monthlyGrossIncomeHkd": "0", "monthlyMandatoryMpfHkd": "0", "netAssetsHkd": "0" }, { "netIncomeHkd": 0, "incomeHeadroomHkd": 13230, "assetHeadroomHkd": 295000, "eligible": true, "prhStatus": "ELIGIBLE", "hosEligible": true }, "Zero income/assets eligible"],
+    ["O25", "2025/26 comparison 1p 13090 / 291000", { "scheduleYear": "2025-26", "householdSize": "1", "monthlyGrossIncomeHkd": "13090", "netAssetsHkd": "291000" }, { "incomeLimitHkd": 13090, "assetLimitHkd": 291000, "eligible": true, "prhStatus": "ELIGIBLE" }, "2025/26 1p exact 13090 / 291000"],
+    ["O26", "2025/26 comparison 1p 13230 fails 2025/26 but passes 2026/27", { "scheduleYear": "2025-26", "householdSize": "1", "monthlyGrossIncomeHkd": "13230", "netAssetsHkd": "291000" }, { "incomeLimitHkd": 13090, "incomeHeadroomHkd": -140, "eligible": false, "prhStatus": "INCOME_OVER" }, "13230 > 13090 in 2025/26 -> INCOME_OVER"],
+    ["O27", "2025/26 comparison 2p 20230 / 394000", { "scheduleYear": "2025-26", "householdSize": "2", "monthlyGrossIncomeHkd": "20230", "netAssetsHkd": "394000" }, { "incomeLimitHkd": 20230, "assetLimitHkd": 394000, "eligible": true, "prhStatus": "ELIGIBLE" }, "2025/26 2p exact 20230 / 394000"],
+    ["O28", "2025/26 comparison 4p 31000 / 600000", { "scheduleYear": "2025-26", "householdSize": "4", "monthlyGrossIncomeHkd": "31000", "netAssetsHkd": "600000" }, { "incomeLimitHkd": 31000, "assetLimitHkd": 600000, "eligible": true, "prhStatus": "ELIGIBLE" }, "2025/26 4p exact 31000 / 600000"],
+    ["O29", "2025/26 comparison 10p+ 67180 / 961000", { "scheduleYear": "2025-26", "householdSize": "10", "monthlyGrossIncomeHkd": "67180", "netAssetsHkd": "961000" }, { "incomeLimitHkd": 67180, "assetLimitHkd": 961000, "eligible": true, "prhStatus": "ELIGIBLE" }, "2025/26 10p+ exact 67180 / 961000"],
+    ["O30", "HOS White Form 1p exact 30000 / 615000", { "householdSize": "1", "monthlyGrossIncomeHkd": "30000", "netAssetsHkd": "615000" }, { "eligible": false, "prhStatus": "BOTH_OVER", "hosIncomeLimitHkd": 30000, "hosAssetLimitHkd": 615000, "hosEligible": true }, "1p HOS exact 30000 / 615000 -> hosEligible=true"],
+    ["O31", "HOS White Form 1p over income 30001", { "householdSize": "1", "monthlyGrossIncomeHkd": "30001", "netAssetsHkd": "615000" }, { "eligible": false, "hosEligible": false }, "1p HOS 30001 > 30000 -> hosEligible=false"],
+    ["O32", "HOS White Form 2p+ exact 60000 / 1230000", { "householdSize": "2", "monthlyGrossIncomeHkd": "60000", "netAssetsHkd": "1230000" }, { "eligible": false, "prhStatus": "BOTH_OVER", "hosIncomeLimitHkd": 60000, "hosAssetLimitHkd": 1230000, "hosEligible": true }, "2p HOS exact 60000 / 1230000 -> hosEligible=true"],
+    ["O33", "HOS White Form 2p+ elderly does NOT double HOS asset (1230001 fails HOS)", { "householdSize": "2", "monthlyGrossIncomeHkd": "20000", "netAssetsHkd": "1230001", "allElderly60Plus": "yes" }, { "assetLimitHkd": 800000, "eligible": false, "hosAssetLimitHkd": 1230000, "hosEligible": false }, "HOS asset 1230001 > 1230000 even when elderly"],
+    ["O34", "2026/27 6p over both limits 50000 / 800000", { "householdSize": "6", "monthlyGrossIncomeHkd": "50000", "netAssetsHkd": "800000" }, { "incomeLimitHkd": 46620, "assetLimitHkd": 731000, "incomeHeadroomHkd": -3380, "assetHeadroomHkd": -69000, "eligible": false, "prhStatus": "BOTH_OVER", "hosEligible": true }, "6p 50k>46620 & 800k>731k -> BOTH_OVER, HOS ok"]
+  ]
+}

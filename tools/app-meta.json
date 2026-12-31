@@ -1,0 +1,73 @@
+{
+  "slug": "hk-public-housing",
+  "region": "HK",
+  "modelFamily": "A+B+D",
+  "defaultLang": "zh-HK",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "HK PRH & HOS Eligibility",
+  "displayNameZh": "香港公屋與居屋入息資產自檢",
+  "shortName": "HK PRH & HOS",
+  "descriptionEn": "Check 2026/27 Hong Kong Housing Authority (HKHA) Public Rental Housing (PRH) 1–10+ person income & net asset limits, mandatory MPF deduction, 2× all-elderly 60+ asset concession, and HOS White Form reference limits 100% offline.",
+  "langs": ["zh-HK", "zh-TW", "en"],
+  "presets": {
+    "default2p": {
+      "scheduleYear": "2026-27",
+      "householdSize": "2",
+      "monthlyGrossIncomeHkd": "20000",
+      "monthlyMandatoryMpfHkd": "0",
+      "netAssetsHkd": "200000",
+      "allElderly60Plus": "no"
+    },
+    "singleMpf": {
+      "scheduleYear": "2026-27",
+      "householdSize": "1",
+      "monthlyGrossIncomeHkd": "13900",
+      "monthlyMandatoryMpfHkd": "695",
+      "netAssetsHkd": "100000",
+      "allElderly60Plus": "no"
+    },
+    "family4p": {
+      "scheduleYear": "2026-27",
+      "householdSize": "4",
+      "monthlyGrossIncomeHkd": "32000",
+      "monthlyMandatoryMpfHkd": "0",
+      "netAssetsHkd": "608000",
+      "allElderly60Plus": "no"
+    },
+    "elderly2p": {
+      "scheduleYear": "2026-27",
+      "householdSize": "2",
+      "monthlyGrossIncomeHkd": "15000",
+      "monthlyMandatoryMpfHkd": "0",
+      "netAssetsHkd": "750000",
+      "allElderly60Plus": "yes"
+    }
+  },
+  "directoryNames": {
+    "en": "HK PRH & HOS Eligibility",
+    "zh-TW": "香港公屋與居屋入息資產自檢",
+    "zh-CN": "香港公屋与居屋入息资产自检",
+    "ja": "香港 公営住宅・居屋 資格チェック",
+    "ko": "홍콩 공공임대·분양주택 자격 계산기",
+    "es": "Elegibilidad vivienda pública HK (PRH y HOS)",
+    "pt": "Elegibilidade habitação HK (PRH e HOS)",
+    "fr": "Éligibilité logement HK (PRH et HOS)",
+    "de": "Sozialwohnung HK (PRH & HOS) Prüfung",
+    "it": "Idoneità alloggi HK (PRH e HOS)",
+    "ru": "Лимиты жилья Гонконга (PRH и HOS)",
+    "tr": "Hong Kong PRH ve HOS Uygunluk Kontrolü",
+    "ar": "أهلية الإسكان في هونغ كونغ (PRH و HOS)",
+    "hi": "हांगकांग आवास पात्रता (PRH और HOS)",
+    "bn": "হংকং আবাসন যোগ্যতা (PRH ও HOS)",
+    "id": "Kelayakan Hunian HK (PRH & HOS)",
+    "vi": "Điều kiện nhà ở HK (PRH & HOS)",
+    "th": "ตรวจสิทธิ์เคหะฮ่องกง (PRH และ HOS)"
+  },
+  "lawScopeZh": "香港房屋委員會（HKHA）2026/27 年度公屋（PRH）1–10+ 人入息及資產淨值限額（2026 年 4 月 1 日生效）、強制性強積金扣減、全長者 60+ 雙倍資產限額及居屋白表參考限額之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "香港 2026/27 公屋（PRH）與居屋白表入息資產限額即時自檢、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（公屋資格、入息餘額、資產餘額）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢 2026/27 香港房委會公屋及居屋白表入息與資產限額",
+  "desktopReasonZh": "桌面瀏覽器核對 2026/27 房委會官方限額表、強積金扣減、全長者雙倍資產與 A4 列印存檔",
+  "juryNote": "Upgraded to calculator-kit v1.2 (v1.1.0-shell) with 2026/27 HKHA PRH default schedule; pending Jury 2.2 audit"
+}

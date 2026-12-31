@@ -1,137 +1,161 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.hkPublicHousingCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Official Hong Kong Housing Authority (HKHA) limits.
-// 2025-26: Effective 1 April 2025 (Subsidised Housing Committee).
-// 2026-27: Effective 1 April 2026.
-const PRH_LIMITS = Object.freeze({
-  '2025-26': Object.freeze({
-    1: Object.freeze({ income: 13090, asset: 291000 }),
-    2: Object.freeze({ income: 20230, asset: 394000 }),
-    3: Object.freeze({ income: 25100, asset: 514000 }),
-    4: Object.freeze({ income: 31000, asset: 600000 }),
-    5: Object.freeze({ income: 38650, asset: 666000 }),
-    6: Object.freeze({ income: 45440, asset: 721000 }),
-    7: Object.freeze({ income: 49930, asset: 770000 }),
-    8: Object.freeze({ income: 55830, asset: 805000 }),
-    9: Object.freeze({ income: 61570, asset: 892000 }),
-    10: Object.freeze({ income: 67180, asset: 961000 })
-  }),
-  '2026-27': Object.freeze({
-    1: Object.freeze({ income: 13230, asset: 295000 }),
-    2: Object.freeze({ income: 20680, asset: 400000 }),
-    3: Object.freeze({ income: 25870, asset: 521000 }),
-    4: Object.freeze({ income: 32020, asset: 608000 }),
-    5: Object.freeze({ income: 40150, asset: 675000 }),
-    6: Object.freeze({ income: 46620, asset: 731000 }),
-    7: Object.freeze({ income: 51400, asset: 781000 }),
-    8: Object.freeze({ income: 57470, asset: 816000 }),
-    9: Object.freeze({ income: 63380, asset: 904000 }),
-    10: Object.freeze({ income: 69150, asset: 974000 })
-  })
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
+
+  if (!CK || !DESC) {
+    throw new Error('hk-public-housing: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "hk-ha-prh-2026-27",
+    region: "HK",
+    taxYear: "2026/27",
+    effectiveFrom: "2026-04-01",
+    effectiveTo: "2027-03-31",
+    reviewDue: "2027-04-01",
+    authority: "Hong Kong Housing Authority (HKHA) — 2026/27 Public Rental Housing (PRH) Income & Net Asset Limits (Effective 1 April 2026)",
+    officialUrl: "https://www.housingauthority.gov.hk/en/flat-application/income-and-asset-limits/index.html",
+    currency: "HKD",
+    timeZone: "Asia/Hong_Kong"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'hk-public-housing-state-v2',
+    mirrorV2: 'hk-public-housing-mirror-v2',
+    optIn: 'hk-public-housing-optin-v2',
+    optInGen: 'hk-public-housing-optingen-v2',
+    lang: 'hk-public-housing-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "scheduleYear": "2026-27",
+  "householdSize": "2",
+  "monthlyGrossIncomeHkd": "20000",
+  "monthlyMandatoryMpfHkd": "0",
+  "netAssetsHkd": "200000",
+  "allElderly60Plus": "no"
 });
 
-// HOS White Form (WF) & WSM limits (unchanged across 2024/25/26 exercises).
-const HOS_LIMITS = Object.freeze({
-  1: Object.freeze({ income: 30000, asset: 615000 }),
-  2: Object.freeze({ income: 60000, asset: 1230000 })
+  const PRESETS = Object.freeze({
+  "default2p": {
+    "scheduleYear": "2026-27",
+    "householdSize": "2",
+    "monthlyGrossIncomeHkd": "20000",
+    "monthlyMandatoryMpfHkd": "0",
+    "netAssetsHkd": "200000",
+    "allElderly60Plus": "no"
+  },
+  "singleMpf": {
+    "scheduleYear": "2026-27",
+    "householdSize": "1",
+    "monthlyGrossIncomeHkd": "13900",
+    "monthlyMandatoryMpfHkd": "695",
+    "netAssetsHkd": "100000",
+    "allElderly60Plus": "no"
+  },
+  "family4p": {
+    "scheduleYear": "2026-27",
+    "householdSize": "4",
+    "monthlyGrossIncomeHkd": "32000",
+    "monthlyMandatoryMpfHkd": "0",
+    "netAssetsHkd": "608000",
+    "allElderly60Plus": "no"
+  },
+  "elderly2p": {
+    "scheduleYear": "2026-27",
+    "householdSize": "2",
+    "monthlyGrossIncomeHkd": "15000",
+    "monthlyMandatoryMpfHkd": "0",
+    "netAssetsHkd": "750000",
+    "allElderly60Plus": "yes"
+  }
 });
 
-const MPF_RATE = 0.05;
-const MPF_CAP_PER_EARNER = 1500;
-const MPF_MIN_RELEVANT_INCOME = 7100;
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function clampNumber(value, min, max, fallback) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return fallback;
-  return Math.min(max, Math.max(min, num));
-}
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-function normalizeInput(raw = {}) {
-  const scheduleYear = raw.scheduleYear === '2026-27' ? '2026-27' : '2025-26';
-  const householdSize = Math.round(clampNumber(raw.householdSize, 1, 10, 2));
-  const grossIncome = Math.round(clampNumber(raw.grossIncome, 0, 500000, 22000));
-  const netAssets = Math.round(clampNumber(raw.netAssets, 0, 10000000, 280000));
-  const deductMpf = raw.deductMpf !== false;
-  const maxEarners = Math.min(4, householdSize);
-  const mpfEarners = Math.round(clampNumber(raw.mpfEarners, 1, maxEarners, 1));
-  const allElderly = Boolean(raw.allElderly);
-  return {
-    schemaVersion: 1,
-    scheduleYear,
-    householdSize,
-    grossIncome,
-    netAssets,
-    deductMpf,
-    mpfEarners,
-    allElderly
-  };
-}
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
+  }
 
-function computeMpfDeduction(grossIncome, deductMpf, mpfEarners) {
-  if (!deductMpf || grossIncome <= 0) return 0;
-  const earners = Math.max(1, Math.round(mpfEarners || 1));
-  const perEarnerGross = grossIncome / earners;
-  if (perEarnerGross < MPF_MIN_RELEVANT_INCOME) return 0;
-  const perEarnerMpf = Math.min(perEarnerGross * MPF_RATE, MPF_CAP_PER_EARNER);
-  return Math.round(perEarnerMpf * earners);
-}
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-function evaluateScheme(assessedIncome, netAssets, incomeLimit, assetLimit) {
-  const incomePass = assessedIncome <= incomeLimit;
-  const assetPass = netAssets <= assetLimit;
-  const status = incomePass && assetPass
-    ? 'eligible'
-    : !incomePass && !assetPass
-      ? 'both_over'
-      : !incomePass
-        ? 'income_over'
-        : 'asset_over';
-  return {
-    incomeLimit,
-    assetLimit,
-    incomePass,
-    assetPass,
-    eligible: incomePass && assetPass,
-    status,
-    incomeHeadroom: incomeLimit - assessedIncome,
-    assetHeadroom: assetLimit - netAssets,
-    incomeRatio: incomeLimit > 0 ? assessedIncome / incomeLimit : 0,
-    assetRatio: assetLimit > 0 ? netAssets / assetLimit : 0
-  };
-}
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-function evaluateEligibility(rawInput = {}) {
-  const config = normalizeInput(rawInput);
-  const mpfDeduction = computeMpfDeduction(config.grossIncome, config.deductMpf, config.mpfEarners);
-  const assessedIncome = Math.max(0, config.grossIncome - mpfDeduction);
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
 
-  const prhTable = PRH_LIMITS[config.scheduleYear];
-  const basePrh = prhTable[config.householdSize];
-  const prhAssetLimit = basePrh.asset * (config.allElderly ? 2 : 1);
-  const prh = evaluateScheme(assessedIncome, config.netAssets, basePrh.income, prhAssetLimit);
-  prh.grossEquiv1Earner = Math.round(basePrh.income / (1 - MPF_RATE));
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-  const hosBase = config.householdSize === 1 ? HOS_LIMITS[1] : HOS_LIMITS[2];
-  const hos = evaluateScheme(assessedIncome, config.netAssets, hosBase.income, hosBase.asset);
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-  return {
-    config,
-    mpfDeduction,
-    assessedIncome,
-    prh,
-    hos
-  };
-}
-
-if (typeof module !== 'undefined') {
-  module.exports = {
-    PRH_LIMITS,
-    HOS_LIMITS,
-    MPF_RATE,
-    MPF_CAP_PER_EARNER,
-    MPF_MIN_RELEVANT_INCOME,
-    normalizeInput,
-    computeMpfDeduction,
-    evaluateEligibility
-  };
-}
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeHkPublicHousing: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});
